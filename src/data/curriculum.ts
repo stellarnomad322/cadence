@@ -1,4 +1,4 @@
-import type { ArrowSpec, Category, MeasureSpec, NoteSpec, ScoreSpec, StemDirection, VoiceSpec } from "../types";
+import type { ArrowSpec, Category, Lesson, MeasureSpec, NoteSpec, ScoreSpec, StemDirection, VoiceSpec } from "../types";
 
 function note(duration: string, pitch: string, text?: string, textPosition?: "top" | "bottom"): NoteSpec {
   return { duration, keys: [pitch], text, textPosition };
@@ -175,6 +175,10 @@ const crossing: ScoreSpec = grand(
 
 function rest(duration: string, key?: string): NoteSpec {
   return key ? { duration, keys: [key] } : { duration };
+}
+
+function emptyLesson(id: string, title: string): Lesson {
+  return { id, title, summary: "", concepts: [], objectives: [], prerequisites: [], steps: [] };
 }
 
 function treble(caption: string, measures: MeasureSpec[], extra?: Partial<ScoreSpec>): ScoreSpec {
@@ -827,6 +831,32 @@ export const categories: Category[] = [
           },
         ],
       },
+    ],
+  },
+  {
+    id: "harmony-1",
+    title: "Harmony 1",
+    blurb: "Diatonic harmony, from tonic and dominant through embellishment.",
+    lessons: [
+      emptyLesson("i-v-v7", "I, V, V7"),
+      emptyLesson("i6-v6", "I6, V6"),
+      emptyLesson("v64-vii6", "V64, vii°6"),
+      emptyLesson("v7-inversions", "V7 inversions"),
+      emptyLesson("ii-ii6-iv", "ii, ii6, IV"),
+      emptyLesson("iv6", "IV6"),
+      emptyLesson("cadential-64", "Cadential 64"),
+      emptyLesson("vi", "vi"),
+      emptyLesson("plagal-expansions", "Plagal Expansions of Tonic I-IV-I"),
+      emptyLesson("ii7", "ii7"),
+      emptyLesson("iv7", "IV7"),
+      emptyLesson("vii7", "vii°7"),
+      emptyLesson("passing-6-and-64", "Passing 6 and 64 Chords"),
+      emptyLesson("iii-in-major", "iii in Major"),
+      emptyLesson("melodic-minor", "Melodic Minor"),
+      emptyLesson("sequences", "Sequences"),
+      emptyLesson("neighbor-and-passing-tones", "Neighbor Tones and Passing Tones"),
+      emptyLesson("suspensions", "Suspensions"),
+      emptyLesson("synthesis-practice", "Synthesis Practice"),
     ],
   },
 ];

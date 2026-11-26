@@ -66,10 +66,36 @@ function fail(message: string): void {
   console.error(message);
 }
 
-if (categories.length !== 1 || categories[0].title !== "Introduction") {
-  fail("Expected a single Introduction category");
+if (categories.length !== 2 || categories[0].title !== "Introduction" || categories[1].title !== "Harmony 1") {
+  fail("Expected Introduction, then Harmony 1");
 }
-if (categories[0]?.lessons.length !== 4) fail("Expected four lessons");
+if (categories[0]?.lessons.length !== 4) fail("Expected four introduction lessons");
+const harmonyTitles = [
+  "I, V, V7",
+  "I6, V6",
+  "V64, vii°6",
+  "V7 inversions",
+  "ii, ii6, IV",
+  "IV6",
+  "Cadential 64",
+  "vi",
+  "Plagal Expansions of Tonic I-IV-I",
+  "ii7",
+  "IV7",
+  "vii°7",
+  "Passing 6 and 64 Chords",
+  "iii in Major",
+  "Melodic Minor",
+  "Sequences",
+  "Neighbor Tones and Passing Tones",
+  "Suspensions",
+  "Synthesis Practice",
+];
+const harmonyLessons = categories[1]?.lessons ?? [];
+if (harmonyLessons.map((lesson) => lesson.title).join("\n") !== harmonyTitles.join("\n")) {
+  fail("Harmony 1 lessons are missing or out of order");
+}
+if (harmonyLessons.some((lesson) => lesson.steps.length !== 0)) fail("Harmony 1 lessons should be empty");
 const [intro, voicing, leading, sculpting] = categories[0]?.lessons ?? [];
 if (intro?.title !== "SATB Intro" || intro.steps.length !== 2) fail("SATB Intro should have two parts");
 if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 7) fail("Voicing lesson should have seven parts");

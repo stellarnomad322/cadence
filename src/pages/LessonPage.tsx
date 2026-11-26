@@ -71,11 +71,12 @@ export function LessonPage() {
 
   const { lesson } = located;
   const index = stepNumber - 1;
-  if (!Number.isInteger(stepNumber) || index < 0 || index >= lesson.steps.length) {
+  const empty = lesson.steps.length === 0;
+  if (!empty && (!Number.isInteger(stepNumber) || index < 0 || index >= lesson.steps.length)) {
     return <Navigate to={`/lesson/${lesson.id}/1`} replace />;
   }
 
-  const current = lesson.steps[index];
+  const current = empty ? null : lesson.steps[index];
   const previous = destination(lesson.id, index, -1);
   const next = destination(lesson.id, index, 1);
 
@@ -91,34 +92,43 @@ export function LessonPage() {
         <div className="lesson-pane" ref={paneRef}>
           <main className="lesson" ref={lessonRef}>
         <article>
-          <p className="eyebrow">
-            {located.category.title} · Part {index + 1}
-          </p>
-          <h2>{current.heading}</h2>
-          {current.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          {current.score ? <GrandStaff score={current.score} /> : null}
-          {current.examples?.map((example) => (
-            <Fragment key={example.score.caption}>
-              {example.paragraphs.map((paragraph) => (
+          {current ? (
+            <>
+              <p className="eyebrow">
+                {located.category.title} · Part {index + 1}
+              </p>
+              <h2>{current.heading}</h2>
+              {current.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
-              <GrandStaff score={example.score} />
-            </Fragment>
-          ))}
-          {current.practice ? <Practice key={`${lesson.id}-${index}`} problems={current.practice} /> : null}
-          {current.writeProgression ? <WriteProgression revise={current.writeProgression.revise} /> : null}
-          {current.diagram ? (
-            <figure className="plate diagram-plate">
-              <Diagram spec={current.diagram} />
-              {current.diagramCaption ? <figcaption>{current.diagramCaption}</figcaption> : null}
-            </figure>
-          ) : null}
+              {current.score ? <GrandStaff score={current.score} /> : null}
+              {current.examples?.map((example) => (
+                <Fragment key={example.score.caption}>
+                  {example.paragraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  <GrandStaff score={example.score} />
+                </Fragment>
+              ))}
+              {current.practice ? <Practice key={`${lesson.id}-${index}`} problems={current.practice} /> : null}
+              {current.writeProgression ? <WriteProgression revise={current.writeProgression.revise} /> : null}
+              {current.diagram ? (
+                <figure className="plate diagram-plate">
+                  <Diagram spec={current.diagram} />
+                  {current.diagramCaption ? <figcaption>{current.diagramCaption}</figcaption> : null}
+                </figure>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <p className="eyebrow">{located.category.title}</p>
+              <h2>{lesson.title}</h2>
+            </>
+          )}
         </article>
           </main>
         </div>
-        <ProgressDock part={index + 1} total={lesson.steps.length} previous={previous} next={next} />
+        {current ? <ProgressDock part={index + 1} total={lesson.steps.length} previous={previous} next={next} /> : null}
         <div className="lesson-rail" aria-hidden="true">
           <div
             className="lesson-rail-track"
@@ -152,7 +162,7 @@ export function LessonPage() {
           </div>
         </div>
       </div>
-      {infoOpen ? <InfoPanel lesson={lesson} part={index + 1} onClose={() => setInfoOpen(false)} /> : null}
+      {infoOpen ? <InfoPanel lesson={lesson} part={empty ? 0 : index + 1} onClose={() => setInfoOpen(false)} /> : null}
       {accountOpen ? <AccountDialog onClose={() => setAccountOpen(false)} /> : null}
     </div>
   );

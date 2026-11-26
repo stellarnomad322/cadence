@@ -59,7 +59,7 @@ export function HomePage() {
       />
       <main className="home">
         <p className="lede">
-          Four lessons on four-part writing: where the voices sit, how to space a chord, how the voices move, and how to sculpt a progression.
+          Four lessons on four-part writing, then Harmony 1.
         </p>
         {visible.length === 0 ? (
           <p className="empty">No lessons match “{query.trim()}”.</p>
