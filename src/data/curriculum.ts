@@ -173,8 +173,8 @@ const crossing: ScoreSpec = grand(
   { measureLabels: ["Crossed", "Correct"], arrows: crossingArrows },
 );
 
-function rest(duration: string): NoteSpec {
-  return { duration };
+function rest(duration: string, key?: string): NoteSpec {
+  return key ? { duration, keys: [key] } : { duration };
 }
 
 function treble(caption: string, measures: MeasureSpec[], extra?: Partial<ScoreSpec>): ScoreSpec {
@@ -355,12 +355,13 @@ const hiddenIntervals: ScoreSpec = grand(
 const augmentedSecond: ScoreSpec = grand(
   "F to G-sharp is an augmented 2nd. Do not give that interval to one singer.",
   [
-    satb(
-      voice([note("h", "f/4"), note("h", "g#/4")], "up"),
-      voice([rest("hr"), rest("hr")], "down"),
-      voice([rest("hr"), rest("hr")], "up"),
-      voice([rest("hr"), rest("hr")], "down"),
-    ),
+    {
+      staves: [
+        { voices: [voice([note("h", "f/4"), note("h", "g#/4")], "up")] },
+        // F3 keeps this half rest on the middle line.
+        { voices: [voice([rest("hr", "f/3"), rest("hr", "f/3")], "up")] },
+      ],
+    },
   ],
   { measureLabels: ["Augmented 2nd"] },
 );

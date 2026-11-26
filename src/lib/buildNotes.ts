@@ -16,7 +16,7 @@ const REST_KEY: Record<ClefName, string> = {
 export function createVoice(spec: VoiceSpec, clef: ClefName): BuiltVoice {
   const notes = spec.notes.map((item) => {
     const isRest = item.duration.includes("r") || !item.keys?.length;
-    const keys = isRest ? [REST_KEY[clef]] : item.keys;
+    const keys = isRest ? [item.keys?.[0] ?? REST_KEY[clef]] : item.keys;
     if (!keys || keys.length === 0) {
       throw new Error("A note needs pitches or a rest duration.");
     }
