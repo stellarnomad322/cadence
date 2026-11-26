@@ -173,6 +173,180 @@ const crossing: ScoreSpec = grand(
   { measureLabels: ["Crossed", "Correct"], arrows: crossingArrows },
 );
 
+function rest(duration: string): NoteSpec {
+  return { duration };
+}
+
+function treble(caption: string, measures: MeasureSpec[], extra?: Partial<ScoreSpec>): ScoreSpec {
+  return { time: "4/4", clefs: ["treble"], brace: false, measures, caption, ...extra };
+}
+
+function pair(soprano: [string, string], alto: [string, string], tenor: [string, string], bass: [string, string]): MeasureSpec {
+  return satb(
+    voice([note("h", soprano[0]), note("h", soprano[1])], "up"),
+    voice([note("h", alto[0]), note("h", alto[1])], "down"),
+    voice([note("h", tenor[0]), note("h", tenor[1])], "up"),
+    voice([note("h", bass[0]), note("h", bass[1])], "down"),
+  );
+}
+
+const tendencies: ScoreSpec = treble(
+  "In C major the 2nd falls to C, the 4th falls to E, and the 7th rises to C. The last measure doubles the 7th, which should be avoided.",
+  [
+    { staves: [{ voices: [voice([note("h", "d/4"), note("h", "c/4")])] }] },
+    { staves: [{ voices: [voice([note("h", "f/4"), note("h", "e/4")])] }] },
+    { staves: [{ voices: [voice([note("h", "b/4"), note("h", "c/5")])] }] },
+    {
+      staves: [
+        {
+          voices: [
+            voice([note("h", "b/4"), note("h", "c/5")], "up"),
+            voice([note("h", "b/3"), note("h", "c/4")], "down"),
+          ],
+        },
+      ],
+    },
+  ],
+  { measureLabels: ["2nd", "4th", "7th", "Doubled 7th"] },
+);
+
+const motions: ScoreSpec = treble(
+  "Neighbor and passing are one voice. Oblique, parallel, similar, and contrary are two voices.",
+  [
+    { staves: [{ voices: [voice([note("q", "c/4"), note("q", "d/4"), note("q", "c/4"), rest("qr")])] }] },
+    { staves: [{ voices: [voice([note("q", "c/4"), note("q", "d/4"), note("q", "e/4"), rest("qr")])] }] },
+    {
+      staves: [
+        {
+          voices: [
+            voice([note("h", "c/5"), note("h", "c/5")], "up"),
+            voice([note("h", "e/4"), note("h", "f/4")], "down"),
+          ],
+        },
+      ],
+    },
+    {
+      staves: [
+        {
+          voices: [
+            voice([note("h", "c/5"), note("h", "d/5")], "up"),
+            voice([note("h", "a/4"), note("h", "b/4")], "down"),
+          ],
+        },
+      ],
+    },
+    {
+      staves: [
+        {
+          voices: [
+            voice([note("h", "c/5"), note("h", "e/5")], "up"),
+            voice([note("h", "g/4"), note("h", "a/4")], "down"),
+          ],
+        },
+      ],
+    },
+    {
+      staves: [
+        {
+          voices: [
+            voice([note("h", "c/5"), note("h", "d/5")], "up"),
+            voice([note("h", "g/4"), note("h", "e/4")], "down"),
+          ],
+        },
+      ],
+    },
+  ],
+  { measureLabels: ["Neighbor", "Passing", "Oblique", "Parallel", "Similar", "Contrary"] },
+);
+
+const resolutionArrows: ArrowSpec[] = [
+  { from: { measure: 0, staff: 0, voice: 0, note: 0 }, to: { measure: 0, staff: 0, voice: 0, note: 1 }, label: "up to the tonic" },
+  {
+    from: { measure: 1, staff: 0, voice: 1, note: 0 },
+    to: { measure: 1, staff: 0, voice: 1, note: 1 },
+    label: "down to the 5th",
+    labelPosition: "bottom",
+  },
+];
+
+const resolutions: ScoreSpec = grand(
+  "Two V–I cadences in C. The soprano’s B must rise to C. The alto’s B falls to G, the 5th of the tonic.",
+  [
+    satb(
+      voice([note("h", "b/4"), note("h", "c/5")], "up"),
+      voice([note("h", "g/4"), note("h", "g/4")], "down"),
+      voice([note("h", "d/4"), note("h", "e/4")], "up"),
+      voice([note("h", "g/3", "V", "bottom"), note("h", "c/3", "I", "bottom")], "down"),
+    ),
+    satb(
+      voice([note("h", "d/5"), note("h", "c/5")], "up"),
+      voice([note("h", "b/4"), note("h", "g/4")], "down"),
+      voice([note("h", "g/4"), note("h", "e/4")], "up"),
+      voice([note("h", "g/3", "V", "bottom"), note("h", "c/3", "I", "bottom")], "down"),
+    ),
+  ],
+  { measureLabels: ["Outer voice", "Inner voice"], arrows: resolutionArrows },
+);
+
+const forbidden: ScoreSpec = grand(
+  "Parallel octaves, unisons, and 5ths. A 4th is fine between upper voices and not fine with the bass. Hidden 8ves and 5ths, then an augmented 2nd.",
+  [
+    pair(["c/5", "d/5"], ["e/4", "f/4"], ["g/3", "f/3"], ["c/3", "d/3"]),
+    pair(["c/5", "d/5"], ["c/5", "d/5"], ["e/4", "f/4"], ["c/3", "a/3"]),
+    pair(["d/5", "e/5"], ["g/4", "a/4"], ["b/3", "c/4"], ["g/3", "e/3"]),
+    satb(
+      voice([note("w", "c/5")], "up"),
+      voice([note("w", "g/4")], "down"),
+      voice([note("w", "e/4")], "up"),
+      voice([note("w", "c/3")], "down"),
+    ),
+    satb(
+      voice([note("w", "g/4")], "up"),
+      voice([note("w", "e/4")], "down"),
+      voice([note("w", "c/4")], "up"),
+      voice([note("w", "g/3")], "down"),
+    ),
+    pair(["c/5", "g/4"], ["g/4", "d/4"], ["c/4", "b/3"], ["e/3", "g/2"]),
+    pair(["e/4", "c/5"], ["c/4", "a/4"], ["g/3", "f/4"], ["c/3", "f/3"]),
+    satb(
+      voice([note("h", "f/4"), note("h", "g#/4")], "up"),
+      voice([rest("hr"), rest("hr")], "down"),
+      voice([rest("hr"), rest("hr")], "up"),
+      voice([rest("hr"), rest("hr")], "down"),
+    ),
+  ],
+  {
+    measureLabels: [
+      "Parallel octaves",
+      "Parallel unisons",
+      "Parallel 5ths",
+      "Upper 4th",
+      "4th with the bass",
+      "Hidden octave",
+      "Hidden 5th",
+      "Augmented 2nd",
+    ],
+  },
+);
+
+function progression(
+  caption: string,
+  soprano: [string, string],
+  alto: [string, string],
+  tenor: [string, string],
+  bass: [string, string],
+  numerals: [string, string],
+): ScoreSpec {
+  return grand(caption, [
+    satb(
+      voice([note("h", soprano[0]), note("h", soprano[1])], "up"),
+      voice([note("h", alto[0]), note("h", alto[1])], "down"),
+      voice([note("h", tenor[0]), note("h", tenor[1])], "up"),
+      voice([note("h", bass[0], numerals[0], "bottom"), note("h", bass[1], numerals[1], "bottom")], "down"),
+    ),
+  ]);
+}
+
 function chord(soprano: string, alto: string, tenor: string, bass: string): ScoreSpec {
   return grand("Four-part harmony.", [
     satb(
@@ -188,7 +362,7 @@ export const categories: Category[] = [
   {
     id: "introduction",
     title: "Introduction",
-    blurb: "Ranges, clefs, and the first rules of four-part spacing.",
+    blurb: "Ranges, voicing, and the first rules of voice leading.",
     lessons: [
       {
         id: "satb-intro",
@@ -224,7 +398,7 @@ export const categories: Category[] = [
       {
         id: "four-part-voicing",
         title: "4-Part Voicing Rules",
-        summary: "Spacing, open and closed position, crossing, overlap, and how to double a tonic triad.",
+        summary: "Spacing, position, crossing, overlap, doubling, and tendency tones.",
         concepts: [
           "spacing",
           "octave",
@@ -238,6 +412,8 @@ export const categories: Category[] = [
           "root",
           "third",
           "fifth",
+          "tendency tone",
+          "leading tone",
           "four-part harmony",
         ],
         objectives: [
@@ -247,6 +423,7 @@ export const categories: Category[] = [
           "Spot soprano and alto crossing and rewrite the chord so they do not cross.",
           "Spot a voice overlapping the note an adjacent voice just sang.",
           "Double a tonic with two roots, one 3rd, and one 5th, or end with three roots and a 3rd.",
+          "Resolve scale degrees 2, 4, and 7, and avoid doubling them.",
         ],
         prerequisites: ["SATB voices and clefs", "Octave distance on the staff"],
         steps: [
@@ -334,6 +511,138 @@ export const categories: Category[] = [
               "Two roots and two thirds should generally be avoided. It is important not to omit the 3rds.",
             ],
             score: doubling,
+          },
+          {
+            heading: "Tendency tones",
+            paragraphs: [
+              "The 2nd, the 4th, and the 7th of the scale are tendency tones. Each one pulls toward another note. In C major the 2nd, D, pulls down to C. The 4th, F, pulls down to E. The 7th, B, pulls up to C.",
+              "Doubling tendency tones should be avoided. If two singers have the same one, both are pulled to the same next note. The last measure doubles B, and both voices have to climb to C.",
+            ],
+            score: tendencies,
+          },
+        ],
+      },
+      {
+        id: "voice-leading-intro",
+        title: "Voice Leading Intro",
+        summary: "How one voice and two voices move, how a leading tone resolves, and which intervals to keep out of the part writing.",
+        concepts: [
+          "neighbor tone",
+          "passing tone",
+          "oblique motion",
+          "parallel motion",
+          "similar motion",
+          "contrary motion",
+          "leading tone",
+          "tendency tone",
+          "parallel fifths",
+          "parallel octaves",
+          "hidden fifth",
+          "hidden octave",
+          "augmented second",
+          "voice leading",
+        ],
+        objectives: [
+          "Name neighbor, passing, oblique, parallel, similar, and contrary motion.",
+          "Resolve an outer-voice leading tone up to the tonic, and know the inner-voice alternative.",
+          "Avoid parallel octaves, unisons, and fifths, a fourth with the bass, hidden octaves and fifths, and augmented 2nds.",
+          "Judge a ii–V or I6–ii6 fragment after the soprano and bass move.",
+        ],
+        prerequisites: ["SATB voices and clefs", "Spacing, crossing, and doubling"],
+        steps: [
+          {
+            heading: "Types of motion",
+            paragraphs: [
+              "One voice can move by step in two ways. Neighbor motion steps away and comes back: C steps up to D, then returns to C. A lower neighbor would step down and come back. Passing motion steps between two different notes: D passes from C up to E.",
+              "Two voices move in one of four ways. Oblique motion holds one voice still while the other moves. Parallel motion sends both the same direction by the same interval, here up a step, staying a third apart. Similar motion sends both the same direction by different intervals: the upper voice rises a third while the lower voice rises a step. Contrary motion sends them in opposite directions.",
+            ],
+            score: motions,
+          },
+          {
+            heading: "Resolve the leading tone",
+            paragraphs: [
+              "Tendency tones have to resolve correctly. The leading tone is the 7th of the scale. In an outer voice it must resolve up to the tonic. In the first cadence the soprano’s B rises to C.",
+              "An inner-voice leading tone does not have to resolve to the tonic. It can fall to the 5th of the tonic instead. In the second cadence the alto’s B falls to G, while the soprano’s D, the 2nd, resolves down to C.",
+            ],
+            score: resolutions,
+          },
+          {
+            heading: "Intervals to avoid",
+            paragraphs: [
+              "When two voices move, do not let them keep an octave, a unison, or a 5th. A chord may contain an octave or a 5th. The problem is moving from one of those intervals to the same interval in the same direction. The first three measures show parallel octaves, parallel unisons, and parallel 5ths.",
+              "A 4th is fine, except a 4th between the bass and another voice. The upper-voice 4th is the C and G in the soprano and alto of a C major chord. The next chord puts C a 4th above the bass G. That 4th with the bass is the one to avoid.",
+              "Hidden octaves or 5ths are checked only when the soprano leaps and the bass moves in the same direction. Look at the interval they arrive on. If it is an octave or a 5th, the voice leading is hidden and should be rewritten. If the soprano only steps, or the bass moves the other way, do not call it hidden.",
+              "Do not put an augmented 2nd in a singer’s part. The last measure is F to G-sharp, three semitones on adjacent letter names. A major or minor 2nd is fine. An augmented 2nd is not.",
+            ],
+            score: forbidden,
+          },
+          {
+            heading: "Check the outer voices",
+            paragraphs: [
+              "Each problem is part of a progression in four voices. The bass is marked with the chord. Decide whether the harmony is good after the soprano and bass move. Parallel octaves, unisons, and 5ths are not good. A hidden octave or 5th is not good when the soprano leaps and the bass moves the same way. After you answer, the page tells you whether you were right.",
+            ],
+            practice: [
+              {
+                id: "ii-v-good",
+                prompt: "ii to V. After the soprano and bass move, is this voice leading good?",
+                followsRule: true,
+                explanation:
+                  "Yes. The soprano steps up from A4 to B4, and the bass leaps up from D3 to G3. They leave a 5th and arrive on a 10th, so there is no parallel 5th or octave, and the soprano does not leap into one.",
+                score: progression(
+                  "ii to V. Soprano A4–B4, bass D3–G3.",
+                  ["a/4", "b/4"],
+                  ["f/4", "d/4"],
+                  ["d/4", "d/4"],
+                  ["d/3", "g/3"],
+                  ["ii", "V"],
+                ),
+              },
+              {
+                id: "ii-v-fifths",
+                prompt: "ii to V. After the soprano and bass move, is this voice leading good?",
+                followsRule: false,
+                explanation:
+                  "No. Soprano and bass both rise a 4th, from A4 and D3 to D5 and G3. That is a 5th moving to another 5th in the same direction: parallel 5ths.",
+                score: progression(
+                  "ii to V. Soprano A4–D5, bass D3–G3.",
+                  ["a/4", "d/5"],
+                  ["f/4", "b/4"],
+                  ["d/4", "g/3"],
+                  ["d/3", "g/3"],
+                  ["ii", "V"],
+                ),
+              },
+              {
+                id: "i6-ii6-good",
+                prompt: "I6 to ii6. After the soprano and bass move, is this voice leading good?",
+                followsRule: true,
+                explanation:
+                  "Yes. The soprano steps down from G4 to F4 while the bass steps up from E3 to F3. Opposite directions may arrive on an octave. This is not parallel, and it is not hidden.",
+                score: progression(
+                  "I6 to ii6. Soprano G4–F4, bass E3–F3.",
+                  ["g/4", "f/4"],
+                  ["e/4", "d/4"],
+                  ["c/4", "a/3"],
+                  ["e/3", "f/3"],
+                  ["I6", "ii6"],
+                ),
+              },
+              {
+                id: "i6-ii6-hidden",
+                prompt: "I6 to ii6. After the soprano and bass move, is this voice leading good?",
+                followsRule: false,
+                explanation:
+                  "No. The soprano leaps up from C5 to F5, and the bass moves up from E3 to F3. They arrive on an octave. A leap in the soprano and the same direction in the bass makes that a hidden octave.",
+                score: progression(
+                  "I6 to ii6. Soprano C5–F5, bass E3–F3.",
+                  ["c/5", "f/5"],
+                  ["g/4", "d/5"],
+                  ["e/4", "a/4"],
+                  ["e/3", "f/3"],
+                  ["I6", "ii6"],
+                ),
+              },
+            ],
           },
         ],
       },

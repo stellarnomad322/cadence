@@ -59,7 +59,7 @@ export function HomePage() {
       />
       <main className="home">
         <p className="lede">
-          Two lessons on four-part writing: where soprano, alto, tenor, and bass sit, then how to space them.
+          Three lessons on four-part writing: where the voices sit, how to space a chord, and how the voices move.
         </p>
         {visible.length === 0 ? (
           <p className="empty">No lessons match “{query.trim()}”.</p>

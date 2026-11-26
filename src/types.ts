@@ -87,7 +87,7 @@ export interface PracticeProblem {
   id: string;
   prompt: string;
   score: ScoreSpec;
-  /** True when soprano–alto and alto–tenor are each an octave or smaller. */
+  /** True when the answer to the yes/no prompt is yes. */
   followsRule: boolean;
   explanation: string;
 }

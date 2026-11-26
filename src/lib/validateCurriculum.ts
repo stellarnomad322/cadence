@@ -68,10 +68,11 @@ function fail(message: string): void {
 if (categories.length !== 1 || categories[0].title !== "Introduction") {
   fail("Expected a single Introduction category");
 }
-if (categories[0]?.lessons.length !== 2) fail("Expected two lessons");
-const [intro, voicing] = categories[0]?.lessons ?? [];
+if (categories[0]?.lessons.length !== 3) fail("Expected three lessons");
+const [intro, voicing, leading] = categories[0]?.lessons ?? [];
 if (intro?.title !== "SATB Intro" || intro.steps.length !== 2) fail("SATB Intro should have two parts");
-if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 6) fail("Voicing lesson should have six parts");
+if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 7) fail("Voicing lesson should have seven parts");
+if (leading?.title !== "Voice Leading Intro" || leading.steps.length !== 4) fail("Voice Leading Intro should have four parts");
 
 const rangeScore = intro?.steps[0].score;
 if (rangeScore?.clefs.join(",") !== "treble,treble,tenor,bass") {
@@ -117,6 +118,113 @@ if (!doublingText.includes("two roots, one 3rd, and one 5th") || !doublingText.i
 }
 if (!doublingText.includes("Two roots and two thirds should generally be avoided") || !doublingText.includes("not to omit the 3rds")) {
   fail("Doubling part should warn against two roots with two thirds, and against omitting thirds");
+}
+const tendencyText = voicing?.steps[6].paragraphs.join(" ") ?? "";
+if (!tendencyText.includes("2nd") || !tendencyText.includes("4th") || !tendencyText.includes("7th")) {
+  fail("Tendency part should name the 2nd, 4th, and 7th");
+}
+if (!tendencyText.toLowerCase().includes("doubling tendency tones should be avoided")) {
+  fail("Tendency part should say doubling tendency tones should be avoided");
+}
+
+const motionText = leading?.steps[0].paragraphs.join(" ") ?? "";
+for (const word of ["Neighbor", "Passing", "Oblique", "Parallel", "Similar", "Contrary"]) {
+  if (!motionText.includes(word)) fail(`Motion part should explain ${word.toLowerCase()} motion`);
+}
+const resolveText = leading?.steps[1].paragraphs.join(" ") ?? "";
+if (!resolveText.includes("must resolve up to the tonic") || !resolveText.includes("fall to the 5th")) {
+  fail("Resolution part should give both leading-tone treatments");
+}
+const intervalText = leading?.steps[2].paragraphs.join(" ") ?? "";
+if (!intervalText.includes("octave") || !intervalText.includes("unison") || !intervalText.includes("5th")) {
+  fail("Interval part should name octaves, unisons, and 5ths");
+}
+if (!intervalText.includes("except a 4th between the bass and another voice")) {
+  fail("Interval part should except a 4th with the bass");
+}
+if (!intervalText.includes("soprano leaps") || !intervalText.includes("augmented 2nd")) {
+  fail("Interval part should cover hidden intervals and augmented 2nds");
+}
+
+const leadingPractice = leading?.steps[3].practice ?? [];
+if (leadingPractice.length < 4) fail("Voice-leading practice needs at least four problems");
+const leadingTruths = new Set(leadingPractice.map((problem) => problem.followsRule));
+if (!leadingTruths.has(true) || !leadingTruths.has(false)) fail("Voice-leading practice needs both good and bad examples");
+
+const letterIndex: Record<string, number> = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 };
+
+function placed(pitchName: string): { midi: number; step: number } {
+  const match = /^([a-g])(#{1,2}|b{1,2}|n)?\/([0-8])$/.exec(pitchName);
+  if (!match) throw new Error(`Bad pitch ${pitchName}`);
+  return { midi: midi(pitchName), step: Number(match[3]) * 7 + letterIndex[match[1]] };
+}
+
+function twoPitches(score: ScoreSpec, staff: number, voiceIndex: number): [{ midi: number; step: number }, { midi: number; step: number }] {
+  const notes = score.measures[0]?.staves[staff]?.voices[voiceIndex]?.notes ?? [];
+  if (notes.length !== 2 || !notes[0].keys?.[0] || !notes[1].keys?.[0]) throw new Error("Expected two sung pitches");
+  return [placed(notes[0].keys[0]), placed(notes[1].keys[0])];
+}
+
+function intervalClass(left: number, right: number): number {
+  return Math.abs(left - right) % 12;
+}
+
+function sameWay(fromA: number, toA: number, fromB: number, toB: number): boolean {
+  return (toA - fromA) * (toB - fromB) > 0;
+}
+
+function outerIssue(score: ScoreSpec): string | null {
+  const [sopranoStart, sopranoEnd] = twoPitches(score, 0, 0);
+  const [bassStart, bassEnd] = twoPitches(score, 1, 1);
+  const start = intervalClass(sopranoStart.midi, bassStart.midi);
+  const end = intervalClass(sopranoEnd.midi, bassEnd.midi);
+  const forward = sameWay(sopranoStart.midi, sopranoEnd.midi, bassStart.midi, bassEnd.midi);
+  const leap = Math.abs(sopranoEnd.step - sopranoStart.step) > 1;
+  if (forward && start === 0 && end === 0) return "parallel octave or unison";
+  if (forward && start === 7 && end === 7) return "parallel fifth";
+  if (forward && leap && start !== 0 && end === 0) return "hidden octave";
+  if (forward && leap && start !== 7 && end === 7) return "hidden fifth";
+  return null;
+}
+
+function parallelPerfect(score: ScoreSpec): boolean {
+  const voices = [twoPitches(score, 0, 0), twoPitches(score, 0, 1), twoPitches(score, 1, 0), twoPitches(score, 1, 1)];
+  for (let left = 0; left < voices.length; left += 1) {
+    for (let right = left + 1; right < voices.length; right += 1) {
+      const [a1, a2] = voices[left];
+      const [b1, b2] = voices[right];
+      if (!sameWay(a1.midi, a2.midi, b1.midi, b2.midi)) continue;
+      const start = intervalClass(a1.midi, b1.midi);
+      const end = intervalClass(a2.midi, b2.midi);
+      if ((start === 0 && end === 0) || (start === 7 && end === 7)) return true;
+    }
+  }
+  return false;
+}
+
+for (const problem of leadingPractice) {
+  try {
+    checkScore(problem.score, problem.id);
+    const issue = outerIssue(problem.score);
+    if (problem.followsRule && issue) throw new Error(`marked good but soprano and bass have a ${issue}`);
+    if (!problem.followsRule && !issue) throw new Error("marked bad but soprano and bass follow the outer-voice rules");
+    if (problem.followsRule && parallelPerfect(problem.score)) {
+      throw new Error("marked good but some pair moves in parallel octaves or fifths");
+    }
+    const [soprano, alto, tenor, bass] = [0, 1, 2, 3].map((index) => twoPitches(problem.score, index < 2 ? 0 : 1, index % 2));
+    for (const [start, end] of [
+      [soprano[0], alto[0]],
+      [alto[0], tenor[0]],
+      [tenor[0], bass[0]],
+      [soprano[1], alto[1]],
+      [alto[1], tenor[1]],
+      [tenor[1], bass[1]],
+    ] as const) {
+      if (start.midi < end.midi) throw new Error("voices cross");
+    }
+  } catch (error) {
+    fail(`${problem.id}: ${error instanceof Error ? error.message : error}`);
+  }
 }
 
 const ids = new Set<string>();

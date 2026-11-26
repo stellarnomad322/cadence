@@ -219,7 +219,7 @@ function drawMeasure(
   return built.map((staff) => staff.map((voice) => voice.notes));
 }
 
-/** A second is the only stacked interval whose lower notehead sits to the right. */
+/** A second or a unison shifts the lower notehead right. Thirds and wider stay in one column. */
 function alignStackedNoteheads(staves: { notes: StaveNote[] }[][]): void {
   for (const staff of staves) {
     const byTick = new Map<number, StaveNote[]>();
@@ -241,7 +241,7 @@ function alignStackedNoteheads(staves: { notes: StaveNote[] }[][]): void {
         const upper = pitched[index];
         const lower = pitched[index + 1];
         const diatonicSteps = Math.round((upper.line - lower.line) * 2);
-        if (diatonicSteps === 1) lower.note.setXShift(lower.note.getGlyphWidth());
+        if (diatonicSteps === 0 || diatonicSteps === 1) lower.note.setXShift(lower.note.getGlyphWidth());
       }
     }
   }
