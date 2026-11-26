@@ -394,11 +394,74 @@ function chord(soprano: string, alto: string, tenor: string, bass: string): Scor
   ]);
 }
 
+const planSketch: ScoreSpec = grand(
+  "The frame of a phrase: opening I, a bar left open for the cadences, and the ending V–I.",
+  [
+    satb(
+      voice([rest("wr")], "up"),
+      voice([rest("wr")], "down"),
+      voice([rest("wr")], "up"),
+      voice([note("w", "c/3", "I", "bottom")], "down"),
+    ),
+    satb(
+      voice([rest("wr")], "up"),
+      voice([rest("wr")], "down"),
+      voice([rest("wr")], "up"),
+      voice([rest("wr")], "down"),
+    ),
+    satb(
+      voice([rest("hr"), rest("hr")], "up"),
+      voice([rest("hr"), rest("hr")], "down"),
+      voice([rest("hr"), rest("hr")], "up"),
+      voice([note("h", "g/3", "V", "bottom"), note("h", "c/3", "I", "bottom")], "down"),
+    ),
+  ],
+  { measureLabels: ["Opening tonic", "Cadences", "Ending"] },
+);
+
+const outerSketch: ScoreSpec = grand(
+  "Soprano C–B–C and bass C–G–C. The alto and tenor are still empty.",
+  [
+    satb(
+      voice([note("h", "c/5"), note("h", "b/4")], "up"),
+      voice([rest("hr"), rest("hr")], "down"),
+      voice([rest("hr"), rest("hr")], "up"),
+      voice([note("h", "c/3"), note("h", "g/3")], "down"),
+    ),
+    satb(
+      voice([note("w", "c/5")], "up"),
+      voice([rest("wr")], "down"),
+      voice([rest("wr")], "up"),
+      voice([note("w", "c/3")], "down"),
+    ),
+  ],
+  { measureLabels: ["I to V", "Final I"] },
+);
+
+const innerSketch: ScoreSpec = grand(
+  "The alto keeps the common tone G. The tenor moves by step, E–D–E.",
+  [
+    satb(
+      voice([note("h", "c/5"), note("h", "b/4")], "up"),
+      voice([note("h", "g/4"), note("h", "g/4")], "down"),
+      voice([note("h", "e/4"), note("h", "d/4")], "up"),
+      voice([note("h", "c/3"), note("h", "g/3")], "down"),
+    ),
+    satb(
+      voice([note("w", "c/5")], "up"),
+      voice([note("w", "g/4")], "down"),
+      voice([note("w", "e/4")], "up"),
+      voice([note("w", "c/3")], "down"),
+    ),
+  ],
+  { measureLabels: ["I to V", "Final I"] },
+);
+
 export const categories: Category[] = [
   {
     id: "introduction",
     title: "Introduction",
-    blurb: "Ranges, voicing, and the first rules of voice leading.",
+    blurb: "Ranges, voicing, voice leading, and how to sculpt a progression.",
     lessons: [
       {
         id: "satb-intro",
@@ -658,12 +721,12 @@ export const categories: Category[] = [
                 prompt: "ii to V. After the soprano and bass move, is this voice leading good?",
                 followsRule: false,
                 explanation:
-                  "No. Soprano and bass both rise a 4th, from A4 and D3 to D5 and G3. That is a 5th moving to another 5th in the same direction: parallel 5ths.",
+                  "No. There is one problem. Soprano and bass both rise a 4th, from A4 and D3 to D5 and G3, so a 5th moves to another 5th in the same direction: parallel 5ths. The tenor stays on D and does not add another parallel.",
                 score: progression(
-                  "ii to V. Soprano A4–D5, bass D3–G3.",
+                  "ii to V. Soprano A4–D5 and bass D3–G3 move in parallel 5ths. The tenor stays on D4.",
                   ["a/4", "d/5"],
                   ["f/4", "b/4"],
-                  ["d/4", "g/3"],
+                  ["d/4", "d/4"],
                   ["d/3", "g/3"],
                   ["ii", "V"],
                 ),
@@ -699,6 +762,67 @@ export const categories: Category[] = [
                 ),
               },
             ],
+          },
+        ],
+      },
+      {
+        id: "sculpting-a-harmony",
+        title: "Sculpting a Harmony",
+        summary: "Plan the harmony from the big picture, write the outer voices, then fill the inner voices.",
+        concepts: [
+          "harmonic plan",
+          "opening tonic",
+          "cadence",
+          "outer voices",
+          "inner voices",
+          "common tone",
+          "nearest chord tone",
+          "I to V",
+          "sculpting",
+        ],
+        objectives: [
+          "Sketch a phrase from the opening tonic to the ending V–I before filling every chord.",
+          "Write the soprano and bass for the whole phrase before writing the inner voices.",
+          "Fill the alto and tenor by common tone or by step.",
+          "Revise a I–V progression when parallel motion creates an octave, unison, or 5th.",
+        ],
+        prerequisites: ["SATB voicing", "Voice leading and tendency tones"],
+        steps: [
+          {
+            heading: "The harmonic plan",
+            paragraphs: [
+              "A soprano line or a bass line already implies certain harmonies. Come up with a harmonic plan from what is given. Do not go chord by chord.",
+              "Start with the big picture and zoom in. Write the opening tonic, I. Then write the ending, V–I. Then the cadences in between, which are usually inversions of V and I. The details come last.",
+              "You do not know enough yet to fill all of that in. Bookmark the idea: work from the big picture to the details, not chord by chord.",
+            ],
+            score: planSketch,
+          },
+          {
+            heading: "The outer voices",
+            paragraphs: [
+              "Next write the outer voices in their entirety. Never write all four voices at once, chord by chord. Know the notes in each chord before you choose a soprano or a bass note.",
+              "Outer voices are guided by stepwise motion, contrary motion, and goal-oriented lines with a nice shape. Below, the soprano moves C–B–C and the bass moves C–G–C. Into the V the two lines move in opposite directions, and both are aimed at the final tonic.",
+              "Even while sculpting the outer voices, the voice-leading and doubling compass stays on. In the V, ask whether the leading tone is in the line and what to do with it. Here the soprano has B. An outer-voice leading tone resolves up to the tonic, so the next soprano note is C.",
+            ],
+            score: outerSketch,
+          },
+          {
+            heading: "The inner voices",
+            paragraphs: [
+              "Then write the inner voices. They are easy. They are guided by going nowhere: keep a common tone when possible, or move to the nearest chord tone, usually stepwise.",
+              "The alto keeps G, the note shared by I and V. The tenor moves E–D–E, each time to the nearest chord tone by step. The voice-leading and doubling compass stays on: each chord keeps its 3rd, and the leading tone is not doubled.",
+            ],
+            score: innerSketch,
+          },
+          {
+            heading: "Write I to V",
+            paragraphs: [
+              "Write a root-position I and a root-position V in C major, in four voices. Choose a note for every voice. The staff shows what you have written. When every note is chosen, complete the progression.",
+            ],
+            writeProgression: {
+              revise:
+                "Edit the progression before you submit it. Check for illegal parallels, and for parallel motion that causes unwanted intervals. You do not yet know every harmony trick. For now, the best move is to do anything but that bad thing.",
+            },
           },
         ],
       },

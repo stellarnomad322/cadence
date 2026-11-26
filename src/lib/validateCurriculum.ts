@@ -1,6 +1,7 @@
 import { Voice } from "vexflow";
 import { allLessons, categories } from "../data/curriculum";
 import { createVoice } from "./buildNotes";
+import { checkProgression } from "./checkProgression";
 import { followsSpacingRule, midi } from "./spacing";
 import type { ScoreSpec } from "../types";
 
@@ -68,11 +69,12 @@ function fail(message: string): void {
 if (categories.length !== 1 || categories[0].title !== "Introduction") {
   fail("Expected a single Introduction category");
 }
-if (categories[0]?.lessons.length !== 3) fail("Expected three lessons");
-const [intro, voicing, leading] = categories[0]?.lessons ?? [];
+if (categories[0]?.lessons.length !== 4) fail("Expected four lessons");
+const [intro, voicing, leading, sculpting] = categories[0]?.lessons ?? [];
 if (intro?.title !== "SATB Intro" || intro.steps.length !== 2) fail("SATB Intro should have two parts");
 if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 7) fail("Voicing lesson should have seven parts");
 if (leading?.title !== "Voice Leading Intro" || leading.steps.length !== 4) fail("Voice Leading Intro should have four parts");
+if (sculpting?.title !== "Sculpting a Harmony" || sculpting.steps.length !== 4) fail("Sculpting a Harmony should have four parts");
 
 const rangeScore = intro?.steps[0].score;
 if (rangeScore?.clefs.join(",") !== "treble,treble,tenor,bass") {
@@ -236,13 +238,46 @@ for (const problem of leadingPractice) {
   }
 }
 
+const fifths = leading?.steps[3].practice?.find((problem) => problem.id === "ii-v-fifths");
+const tenorOnV = fifths?.score.measures[0]?.staves[1]?.voices[0]?.notes[1]?.keys?.[0];
+if (tenorOnV !== "d/4") fail("The second outer-voice problem should keep the tenor on D in V");
+if (!fifths?.explanation.includes("There is one problem") || !fifths.explanation.includes("parallel 5ths")) {
+  fail("The second outer-voice problem should give one parallel-fifths reason");
+}
+
+const planText = sculpting?.steps[0].paragraphs.join(" ") ?? "";
+if (!planText.includes("opening tonic") || !planText.includes("not chord by chord")) {
+  fail("The harmonic plan should bookmark big-picture work");
+}
+const outerText = sculpting?.steps[1].paragraphs.join(" ") ?? "";
+if (!outerText.includes("Never write all four voices at once") || !outerText.includes("contrary motion")) {
+  fail("The outer-voice part should say to write outers first, guided by contrary motion");
+}
+const innerText = sculpting?.steps[2].paragraphs.join(" ") ?? "";
+if (!innerText.includes("keep a common tone") || !innerText.includes("nearest chord tone")) {
+  fail("The inner-voice part should teach common tones and nearest chord tones");
+}
+const revise = sculpting?.steps[3].writeProgression?.revise ?? "";
+if (!revise.includes("illegal parallels") || !revise.includes("anything but that bad thing")) {
+  fail("The writing exercise should ask for a revision before the check");
+}
+
+const accurate = checkProgression(["g/4", "e/4", "c/4", "c/3"], ["b/4", "g/4", "d/4", "g/3"]);
+if (!accurate.ok) fail(`A standard I–V was rejected: ${accurate.items.join(" ")}`);
+const parallel = checkProgression(["g/4", "e/4", "c/4", "c/3"], ["d/5", "b/4", "d/4", "g/3"]);
+if (parallel.ok || !parallel.items.some((item) => item.includes("parallel 5ths"))) {
+  fail(`Parallel 5ths were not reported: ${parallel.items.join(" ")}`);
+}
+const doubled = checkProgression(["g/4", "e/4", "c/4", "c/3"], ["b/4", "b/4", "d/4", "g/3"]);
+if (!doubled.items.some((item) => item.includes("leading tone"))) fail("Doubled leading tone should be reported");
+
 const ids = new Set<string>();
 for (const { lesson } of allLessons()) {
   if (ids.has(lesson.id)) fail(`Duplicate lesson id ${lesson.id}`);
   ids.add(lesson.id);
   lesson.steps.forEach((step, index) => {
     const scores = [step.score, ...(step.examples?.map((example) => example.score) ?? [])].filter((score) => score !== undefined);
-    if (!scores.length && !step.practice?.length) fail(`${lesson.id} part ${index + 1} has no example`);
+    if (!scores.length && !step.practice?.length && !step.writeProgression) fail(`${lesson.id} part ${index + 1} has no example`);
     scores.forEach((score, scoreIndex) => {
       try {
         checkScore(score, `${lesson.id} / ${index + 1} ${step.heading} / ${scoreIndex + 1}`);

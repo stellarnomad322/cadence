@@ -484,6 +484,80 @@ p {
   background: rgba(141, 47, 42, 0.1);
 }
 
+.writer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.writer-chords {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.writer fieldset {
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.writer legend {
+  padding: 0 6px;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+
+.writer label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.writer select {
+  min-width: 7rem;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+
+.writer .revise {
+  margin: 0;
+}
+
+.writer-submit {
+  align-self: flex-start;
+  min-width: 120px;
+  padding: 8px 18px;
+  border: 1px solid var(--grove);
+  border-radius: 999px;
+  background: var(--grove);
+  color: white;
+  cursor: pointer;
+}
+
+.writer-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.findings {
+  margin: 8px 0 0;
+  padding-left: 1.2rem;
+}
+
+.findings li + li {
+  margin-top: 4px;
+}
+
 .diagram {
   display: block;
   width: 100%;

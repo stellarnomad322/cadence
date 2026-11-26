@@ -106,6 +106,8 @@ export interface Step {
   /** Paragraphs and staves shown in order, after any opening paragraphs. */
   examples?: ScoreExample[];
   practice?: PracticeProblem[];
+  /** Interactive I–V writing exercise. `revise` is shown after the first completion. */
+  writeProgression?: { revise: string };
   diagram?: DiagramSpec;
   diagramCaption?: string;
 }
