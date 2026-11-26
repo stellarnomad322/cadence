@@ -225,7 +225,29 @@ p {
 }
 
 .lesson-shell .lesson {
+  width: 100%;
+  margin: 0;
+  padding: 28px 16px 36px;
   overflow: auto;
+  scrollbar-color: var(--grove) var(--paper-deep);
+}
+
+.lesson-shell .lesson::-webkit-scrollbar {
+  width: 12px;
+}
+
+.lesson-shell .lesson::-webkit-scrollbar-track {
+  background: var(--paper-deep);
+}
+
+.lesson-shell .lesson::-webkit-scrollbar-thumb {
+  background: var(--grove);
+  border: 3px solid var(--paper-deep);
+  border-radius: 999px;
+}
+
+.lesson-shell .lesson::-webkit-scrollbar-thumb:hover {
+  background: var(--ink);
 }
 
 .lede {

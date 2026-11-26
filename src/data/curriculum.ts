@@ -422,18 +422,18 @@ const planSketch: ScoreSpec = grand(
 const outerSketch: ScoreSpec = grand(
   "Soprano C–B–C and bass C–G–C. The alto and tenor are still empty.",
   [
-    satb(
-      voice([note("h", "c/5"), note("h", "b/4")], "up"),
-      voice([rest("hr"), rest("hr")], "down"),
-      voice([rest("hr"), rest("hr")], "up"),
-      voice([note("h", "c/3"), note("h", "g/3")], "down"),
-    ),
-    satb(
-      voice([note("w", "c/5")], "up"),
-      voice([rest("wr")], "down"),
-      voice([rest("wr")], "up"),
-      voice([note("w", "c/3")], "down"),
-    ),
+    {
+      staves: [
+        { voices: [voice([note("h", "c/5"), note("h", "b/4")], "up")] },
+        { voices: [voice([note("h", "c/3"), note("h", "g/3")], "down")] },
+      ],
+    },
+    {
+      staves: [
+        { voices: [voice([note("w", "c/5")], "up")] },
+        { voices: [voice([note("w", "c/3")], "down")] },
+      ],
+    },
   ],
   { measureLabels: ["I to V", "Final I"] },
 );
