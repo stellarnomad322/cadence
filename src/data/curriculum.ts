@@ -266,6 +266,7 @@ const resolutionArrows: ArrowSpec[] = [
     to: { measure: 1, staff: 0, voice: 1, note: 1 },
     label: "down to the 5th",
     labelPosition: "bottom",
+    labelOffset: { y: 24 },
   },
 ];
 
@@ -288,12 +289,19 @@ const resolutions: ScoreSpec = grand(
   { measureLabels: ["Outer voice", "Inner voice"], arrows: resolutionArrows },
 );
 
-const forbidden: ScoreSpec = grand(
-  "Parallel octaves, unisons, and 5ths. A 4th is fine between upper voices and not fine with the bass. Hidden 8ves and 5ths, then an augmented 2nd.",
+const parallelIntervals: ScoreSpec = grand(
+  "Parallel octaves between soprano and bass, parallel unisons between soprano and alto, and parallel 5ths between soprano and alto.",
   [
     pair(["c/5", "d/5"], ["e/4", "f/4"], ["g/3", "f/3"], ["c/3", "d/3"]),
     pair(["c/5", "d/5"], ["c/5", "d/5"], ["e/4", "f/4"], ["c/3", "a/3"]),
     pair(["d/5", "e/5"], ["g/4", "a/4"], ["b/3", "c/4"], ["g/3", "e/3"]),
+  ],
+  { measureLabels: ["Parallel octaves", "Parallel unisons", "Parallel 5ths"] },
+);
+
+const fourths: ScoreSpec = grand(
+  "The first chord has a 4th between soprano and alto. The second has a 4th between the tenor and the bass.",
+  [
     satb(
       voice([note("w", "c/5")], "up"),
       voice([note("w", "g/4")], "down"),
@@ -306,8 +314,47 @@ const forbidden: ScoreSpec = grand(
       voice([note("w", "c/4")], "up"),
       voice([note("w", "g/3")], "down"),
     ),
+  ],
+  { measureLabels: ["Upper 4th", "4th with the bass"] },
+);
+
+const hiddenArrows: ArrowSpec[] = [
+  {
+    from: { measure: 0, staff: 0, voice: 0, note: 0 },
+    to: { measure: 0, staff: 0, voice: 0, note: 1 },
+    label: "soprano",
+  },
+  {
+    from: { measure: 0, staff: 1, voice: 1, note: 0 },
+    to: { measure: 0, staff: 1, voice: 1, note: 1 },
+    label: "bass",
+    labelPosition: "bottom",
+  },
+  {
+    from: { measure: 1, staff: 0, voice: 0, note: 0 },
+    to: { measure: 1, staff: 0, voice: 0, note: 1 },
+    label: "soprano",
+  },
+  {
+    from: { measure: 1, staff: 1, voice: 1, note: 0 },
+    to: { measure: 1, staff: 1, voice: 1, note: 1 },
+    label: "bass",
+    labelPosition: "bottom",
+  },
+];
+
+const hiddenIntervals: ScoreSpec = grand(
+  "The soprano leaps and the bass moves the same way. They arrive on an octave, then on a 5th.",
+  [
     pair(["c/5", "g/4"], ["g/4", "d/4"], ["c/4", "b/3"], ["e/3", "g/2"]),
     pair(["e/4", "c/5"], ["c/4", "a/4"], ["g/3", "f/4"], ["c/3", "f/3"]),
+  ],
+  { measureLabels: ["Hidden octave", "Hidden 5th"], arrows: hiddenArrows },
+);
+
+const augmentedSecond: ScoreSpec = grand(
+  "F to G-sharp is an augmented 2nd. Do not give that interval to one singer.",
+  [
     satb(
       voice([note("h", "f/4"), note("h", "g#/4")], "up"),
       voice([rest("hr"), rest("hr")], "down"),
@@ -315,18 +362,7 @@ const forbidden: ScoreSpec = grand(
       voice([rest("hr"), rest("hr")], "down"),
     ),
   ],
-  {
-    measureLabels: [
-      "Parallel octaves",
-      "Parallel unisons",
-      "Parallel 5ths",
-      "Upper 4th",
-      "4th with the bass",
-      "Hidden octave",
-      "Hidden 5th",
-      "Augmented 2nd",
-    ],
-  },
+  { measureLabels: ["Augmented 2nd"] },
 );
 
 function progression(
@@ -568,13 +604,33 @@ export const categories: Category[] = [
           },
           {
             heading: "Intervals to avoid",
-            paragraphs: [
-              "When two voices move, do not let them keep an octave, a unison, or a 5th. A chord may contain an octave or a 5th. The problem is moving from one of those intervals to the same interval in the same direction. The first three measures show parallel octaves, parallel unisons, and parallel 5ths.",
-              "A 4th is fine, except a 4th between the bass and another voice. The upper-voice 4th is the C and G in the soprano and alto of a C major chord. The next chord puts C a 4th above the bass G. That 4th with the bass is the one to avoid.",
-              "Hidden octaves or 5ths are checked only when the soprano leaps and the bass moves in the same direction. Look at the interval they arrive on. If it is an octave or a 5th, the voice leading is hidden and should be rewritten. If the soprano only steps, or the bass moves the other way, do not call it hidden.",
-              "Do not put an augmented 2nd in a singer’s part. The last measure is F to G-sharp, three semitones on adjacent letter names. A major or minor 2nd is fine. An augmented 2nd is not.",
+            paragraphs: [],
+            examples: [
+              {
+                paragraphs: [
+                  "When two voices move, do not let them keep an octave, a unison, or a 5th. A chord may contain an octave or a 5th. The problem is moving from one of those intervals to the same interval in the same direction.",
+                ],
+                score: parallelIntervals,
+              },
+              {
+                paragraphs: [
+                  "A 4th is fine, except a 4th between the bass and another voice. The first chord has C a 4th above the alto G. The second chord puts C a 4th above the bass G.",
+                ],
+                score: fourths,
+              },
+              {
+                paragraphs: [
+                  "Hidden octaves or 5ths are checked only when the soprano leaps and the bass moves in the same direction. The arrows follow those two voices. If they arrive on an octave or a 5th, rewrite the part. If the soprano only steps, or the bass moves the other way, do not call it hidden.",
+                ],
+                score: hiddenIntervals,
+              },
+              {
+                paragraphs: [
+                  "Do not put an augmented 2nd in a singer’s part. F to G-sharp is three semitones on adjacent letter names. A major or minor 2nd is fine. An augmented 2nd is not.",
+                ],
+                score: augmentedSecond,
+              },
             ],
-            score: forbidden,
           },
           {
             heading: "Check the outer voices",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { AccountDialog } from "../components/AccountDialog";
 import { Diagram } from "../components/Diagrams";
@@ -53,6 +53,14 @@ export function LessonPage() {
             <p key={paragraph}>{paragraph}</p>
           ))}
           {current.score ? <GrandStaff score={current.score} /> : null}
+          {current.examples?.map((example) => (
+            <Fragment key={example.score.caption}>
+              {example.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              <GrandStaff score={example.score} />
+            </Fragment>
+          ))}
           {current.practice ? <Practice key={`${lesson.id}-${index}`} problems={current.practice} /> : null}
           {current.diagram ? (
             <figure className="plate diagram-plate">

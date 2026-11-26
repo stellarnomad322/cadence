@@ -12,7 +12,7 @@ import {
   StaveText,
   Voice,
 } from "vexflow";
-import type { Anchor, MeasureSpec, ScoreSpec, VoiceSpec } from "../types";
+import type { Anchor, ArrowSpec, MeasureSpec, ScoreSpec, VoiceSpec } from "../types";
 import { createVoice } from "./buildNotes";
 
 const KEY_ACCIDENTALS: Record<string, number> = {
@@ -176,10 +176,31 @@ export function renderScore(host: HTMLDivElement, score: ScoreSpec, width: numbe
     if (arrow.labelPosition === "bottom") {
       line.render_options.text_position_vertical = StaveLine.TextVerticalPosition.BOTTOM;
     }
-    if (arrow.label) line.setText(arrow.label);
+    if (arrow.label && !arrow.labelOffset) line.setText(arrow.label);
     line.setFont("Outfit, Palatino, serif", 12, "600");
     line.setContext(context).draw();
+    if (arrow.label && arrow.labelOffset) {
+      drawArrowLabel(context, requireNote(placed, arrow.from), requireNote(placed, arrow.to), arrow);
+    }
   }
+}
+
+function drawArrowLabel(
+  context: ReturnType<Renderer["getContext"]>,
+  start: StaveNote,
+  end: StaveNote,
+  arrow: ArrowSpec,
+): void {
+  const label = arrow.label ?? "";
+  const stave = start.checkStave();
+  const base = arrow.labelPosition === "bottom" ? stave.getYForBottomText(1) : stave.getYForTopText();
+  context.save();
+  context.setFont("Outfit, Palatino, serif", 12, "600");
+  context.setFillStyle("#8d2f2a");
+  const width = context.measureText(label).width;
+  const x = (start.getAbsoluteX() + end.getAbsoluteX()) / 2 - width / 2 + (arrow.labelOffset?.x ?? 0);
+  context.fillText(label, x, base + (arrow.labelOffset?.y ?? 0));
+  context.restore();
 }
 
 function drawMeasure(

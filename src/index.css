@@ -376,6 +376,10 @@ p {
   margin-top: 12px;
 }
 
+.lesson article > .plate + p {
+  margin-top: 26px;
+}
+
 .plate {
   margin: 22px 0 0;
   padding: 12px 12px 14px;

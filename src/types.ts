@@ -49,6 +49,8 @@ export interface ArrowSpec {
   to: Anchor;
   label?: string;
   labelPosition?: TextPlacement;
+  /** Extra label shift in pixels. Positive y moves the label down. */
+  labelOffset?: { x?: number; y?: number };
 }
 
 export interface ScoreSpec {
@@ -92,10 +94,17 @@ export interface PracticeProblem {
   explanation: string;
 }
 
+export interface ScoreExample {
+  paragraphs: string[];
+  score: ScoreSpec;
+}
+
 export interface Step {
   heading: string;
   paragraphs: string[];
   score?: ScoreSpec;
+  /** Paragraphs and staves shown in order, after any opening paragraphs. */
+  examples?: ScoreExample[];
   practice?: PracticeProblem[];
   diagram?: DiagramSpec;
   diagramCaption?: string;

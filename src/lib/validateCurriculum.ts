@@ -135,7 +135,16 @@ const resolveText = leading?.steps[1].paragraphs.join(" ") ?? "";
 if (!resolveText.includes("must resolve up to the tonic") || !resolveText.includes("fall to the 5th")) {
   fail("Resolution part should give both leading-tone treatments");
 }
-const intervalText = leading?.steps[2].paragraphs.join(" ") ?? "";
+const intervalStep = leading?.steps[2];
+const intervalText = [
+  ...(intervalStep?.paragraphs ?? []),
+  ...(intervalStep?.examples?.flatMap((example) => example.paragraphs) ?? []),
+].join(" ");
+if ((intervalStep?.examples?.length ?? 0) < 4) fail("Interval part should give each idea its own paragraph and staff");
+const hiddenExample = intervalStep?.examples?.find((example) => example.score.arrows?.length);
+if (!hiddenExample || (hiddenExample.score.arrows?.length ?? 0) < 4) {
+  fail("Hidden-interval staff should arrow the soprano and the bass in both measures");
+}
 if (!intervalText.includes("octave") || !intervalText.includes("unison") || !intervalText.includes("5th")) {
   fail("Interval part should name octaves, unisons, and 5ths");
 }
@@ -232,13 +241,15 @@ for (const { lesson } of allLessons()) {
   if (ids.has(lesson.id)) fail(`Duplicate lesson id ${lesson.id}`);
   ids.add(lesson.id);
   lesson.steps.forEach((step, index) => {
-    if (!step.score && !step.practice?.length) fail(`${lesson.id} part ${index + 1} has no example`);
-    if (!step.score) return;
-    try {
-      checkScore(step.score, `${lesson.id} / ${index + 1} ${step.heading}`);
-    } catch (error) {
-      fail(`${lesson.id} part ${index + 1}: ${error instanceof Error ? error.message : error}`);
-    }
+    const scores = [step.score, ...(step.examples?.map((example) => example.score) ?? [])].filter((score) => score !== undefined);
+    if (!scores.length && !step.practice?.length) fail(`${lesson.id} part ${index + 1} has no example`);
+    scores.forEach((score, scoreIndex) => {
+      try {
+        checkScore(score, `${lesson.id} / ${index + 1} ${step.heading} / ${scoreIndex + 1}`);
+      } catch (error) {
+        fail(`${lesson.id} part ${index + 1}: ${error instanceof Error ? error.message : error}`);
+      }
+    });
   });
 }
 
