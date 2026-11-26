@@ -210,12 +210,41 @@ function drawMeasure(
   const all = voices.flat();
   const justify = Math.max(staveList[0].getNoteEndX() - staveList[0].getNoteStartX() - 10, 36);
   new Formatter().joinVoices(all).format(all, justify);
+  alignStackedNoteheads(built);
   voices.forEach((staffVoices, staffIndex) => {
     staffVoices.forEach((voice) => voice.draw(context, staveList[staffIndex]));
   });
   beams.forEach((beam) => beam.setContext(context).draw());
   tuplets.forEach((tuplet) => tuplet.setContext(context).draw());
   return built.map((staff) => staff.map((voice) => voice.notes));
+}
+
+/** A second is the only stacked interval whose lower notehead sits to the right. */
+function alignStackedNoteheads(staves: { notes: StaveNote[] }[][]): void {
+  for (const staff of staves) {
+    const byTick = new Map<number, StaveNote[]>();
+    for (const voice of staff) {
+      for (const note of voice.notes) {
+        const tickId = note.getTickContext().getTickID();
+        const group = byTick.get(tickId);
+        if (group) group.push(note);
+        else byTick.set(tickId, [note]);
+      }
+    }
+    for (const group of byTick.values()) {
+      for (const note of group) note.setXShift(0);
+      const pitched = group
+        .filter((note) => !note.isRest() && note.getKeyProps().length > 0)
+        .map((note) => ({ note, line: note.getKeyProps()[0].line }))
+        .sort((a, b) => b.line - a.line);
+      for (let index = 0; index < pitched.length - 1; index += 1) {
+        const upper = pitched[index];
+        const lower = pitched[index + 1];
+        const diatonicSteps = Math.round((upper.line - lower.line) * 2);
+        if (diatonicSteps === 1) lower.note.setXShift(lower.note.getGlyphWidth());
+      }
+    }
+  }
 }
 
 function beamsFor(specs: VoiceSpec[], noteGroups: StaveNote[][], time: string): Beam[] {
