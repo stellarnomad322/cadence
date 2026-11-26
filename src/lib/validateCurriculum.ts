@@ -71,7 +71,7 @@ if (categories.length !== 1 || categories[0].title !== "Introduction") {
 if (categories[0]?.lessons.length !== 2) fail("Expected two lessons");
 const [intro, voicing] = categories[0]?.lessons ?? [];
 if (intro?.title !== "SATB Intro" || intro.steps.length !== 2) fail("SATB Intro should have two parts");
-if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 4) fail("Voicing lesson should have four parts");
+if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 6) fail("Voicing lesson should have six parts");
 
 const rangeScore = intro?.steps[0].score;
 if (rangeScore?.clefs.join(",") !== "treble,treble,tenor,bass") {
@@ -104,6 +104,20 @@ if (!ruleText.includes("never be more than an octave") || !ruleText.includes("te
 }
 const crossText = voicing?.steps[3].paragraphs.join(" ") ?? "";
 if (!crossText.includes("Voices should not cross")) fail("Crossing part should say voices should not cross");
+const overlapText = voicing?.steps[4].paragraphs.join(" ") ?? "";
+if (
+  !overlapText.includes("climbs above the pitch the voice above it just sang") ||
+  !overlapText.includes("dips below the pitch the voice below it just sang")
+) {
+  fail("Overlap part should define both directions");
+}
+const doublingText = voicing?.steps[5].paragraphs.join(" ") ?? "";
+if (!doublingText.includes("two roots, one 3rd, and one 5th") || !doublingText.includes("three roots and a 3rd")) {
+  fail("Doubling part should give the tonic options");
+}
+if (!doublingText.includes("Two roots and two thirds should generally be avoided") || !doublingText.includes("not to omit the 3rds")) {
+  fail("Doubling part should warn against two roots with two thirds, and against omitting thirds");
+}
 
 const ids = new Set<string>();
 for (const { lesson } of allLessons()) {

@@ -96,6 +96,64 @@ const crossingArrows: ArrowSpec[] = [
   },
 ];
 
+const overlapArrows: ArrowSpec[] = [
+  {
+    from: { measure: 0, staff: 0, voice: 0, note: 0 },
+    to: { measure: 0, staff: 0, voice: 1, note: 1 },
+    label: "overlap",
+  },
+  {
+    from: { measure: 1, staff: 0, voice: 1, note: 0 },
+    to: { measure: 1, staff: 0, voice: 0, note: 1 },
+    label: "overlap",
+    labelPosition: "bottom",
+  },
+];
+
+const overlap: ScoreSpec = grand(
+  "The alto's A4 climbs above the G4 the soprano just sang. Then the soprano's G4 dips below the A4 the alto just sang.",
+  [
+    satb(
+      voice([note("h", "g/4"), note("h", "c/5")], "up"),
+      voice([note("h", "e/4"), note("h", "a/4")], "down"),
+      voice([note("h", "c/4"), note("h", "e/4")], "up"),
+      voice([note("h", "c/3"), note("h", "a/3")], "down"),
+    ),
+    satb(
+      voice([note("h", "c/5"), note("h", "g/4")], "up"),
+      voice([note("h", "a/4"), note("h", "e/4")], "down"),
+      voice([note("h", "e/4"), note("h", "c/4")], "up"),
+      voice([note("h", "a/3"), note("h", "c/3")], "down"),
+    ),
+  ],
+  { measureLabels: ["Climbs above", "Dips below"], arrows: overlapArrows },
+);
+
+const doubling: ScoreSpec = grand(
+  "Three C major tonics. The first and the middle double the root and keep the 3rd and the 5th. The last has three roots and a 3rd.",
+  [
+    satb(
+      voice([note("w", "g/4", "5th", "top")], "up"),
+      voice([note("w", "e/4", "3rd", "bottom")], "down"),
+      voice([note("w", "c/4", "root", "top")], "up"),
+      voice([note("w", "c/3", "root", "bottom")], "down"),
+    ),
+    satb(
+      voice([note("w", "c/5", "root", "top")], "up"),
+      voice([note("w", "e/4", "3rd", "bottom")], "down"),
+      voice([note("w", "g/3", "5th", "top")], "up"),
+      voice([note("w", "c/3", "root", "bottom")], "down"),
+    ),
+    satb(
+      voice([note("w", "c/5", "root", "top")], "up"),
+      voice([note("w", "e/4", "3rd", "bottom")], "down"),
+      voice([note("w", "c/4", "root", "top")], "up"),
+      voice([note("w", "c/3", "root", "bottom")], "down"),
+    ),
+  ],
+  { measureLabels: ["First tonic", "Final tonic", "Three roots"] },
+);
+
 const crossing: ScoreSpec = grand(
   "The soprano and alto trade places, and the arrows cross. The second chord keeps soprano above alto, alto above tenor, and tenor above bass.",
   [
@@ -166,13 +224,29 @@ export const categories: Category[] = [
       {
         id: "four-part-voicing",
         title: "4-Part Voicing Rules",
-        summary: "Keep adjacent voices within an octave, except tenor and bass, and do not let voices cross.",
-        concepts: ["spacing", "octave", "tenor and bass", "open position", "closed position", "voice crossing", "four-part harmony"],
+        summary: "Spacing, open and closed position, crossing, overlap, and how to double a tonic triad.",
+        concepts: [
+          "spacing",
+          "octave",
+          "tenor and bass",
+          "open position",
+          "closed position",
+          "voice crossing",
+          "voice overlap",
+          "doubling",
+          "tonic",
+          "root",
+          "third",
+          "fifth",
+          "four-part harmony",
+        ],
         objectives: [
           "Keep soprano–alto and alto–tenor within an octave.",
           "Allow tenor and bass to sit farther apart.",
           "Tell closed position from open position.",
           "Spot soprano and alto crossing and rewrite the chord so they do not cross.",
+          "Spot a voice overlapping the note an adjacent voice just sang.",
+          "Double a tonic with two roots, one 3rd, and one 5th, or end with three roots and a 3rd.",
         ],
         prerequisites: ["SATB voices and clefs", "Octave distance on the staff"],
         steps: [
@@ -241,6 +315,25 @@ export const categories: Category[] = [
               "The second chord is the correction, an F major chord with the voices back in order: soprano A4, alto F4, tenor C4, and bass F3.",
             ],
             score: crossing,
+          },
+          {
+            heading: "Voice overlap",
+            paragraphs: [
+              "Voice overlap is different from crossing. The voices can still be in order at each moment. Overlap happens between one chord and the next: a voice climbs above the pitch the voice above it just sang, or dips below the pitch the voice below it just sang.",
+              "In the first measure the alto moves to A4. That note is still below the soprano’s C5, so the voices do not cross. A4 is higher than the G4 the soprano just sang, so the alto has overlapped the soprano.",
+              "In the second measure the soprano moves to G4. That note is still above the alto’s E4. G4 is lower than the A4 the alto just sang, so the soprano has overlapped the alto.",
+            ],
+            score: overlap,
+          },
+          {
+            heading: "Doubling",
+            paragraphs: [
+              "Doubling means two singers sing the same note. A triad has three pitches and four-part writing has four singers, so one chord tone has to be assigned twice.",
+              "The first tonic can have two roots, one 3rd, and one 5th. The first chord is that C major: root in the tenor and the bass, 3rd in the alto, 5th in the soprano.",
+              "The final tonic has two options: two roots, one 3rd, and one 5th, or three roots and a 3rd. The middle chord keeps the 5th, with the root in the soprano and the bass. The last chord omits the 5th: the root is in the soprano, tenor, and bass, and the alto keeps the 3rd.",
+              "Two roots and two thirds should generally be avoided. It is important not to omit the 3rds.",
+            ],
+            score: doubling,
           },
         ],
       },
