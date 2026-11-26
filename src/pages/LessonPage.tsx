@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { AccountDialog } from "../components/AccountDialog";
 import { Diagram } from "../components/Diagrams";
@@ -16,11 +16,54 @@ export function LessonPage() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const stepNumber = Number(step);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+  const lessonRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!located) return;
     document.title = `${located.lesson.title} — Cadence`;
   }, [located]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const pane = paneRef.current;
+    const lesson = lessonRef.current;
+    const track = trackRef.current;
+    const thumb = thumbRef.current;
+    if (!stage || !pane || !lesson || !track || !thumb) return;
+
+    const sync = () => {
+      const stageBox = stage.getBoundingClientRect();
+      const paneBox = pane.getBoundingClientRect();
+      const gap = Math.max(0, (stageBox.height - paneBox.height) / 2);
+      const trackHeight = paneBox.height;
+      track.style.top = `${gap}px`;
+      track.style.height = `${trackHeight}px`;
+      const max = lesson.scrollHeight - lesson.clientHeight;
+      const visible = max > 1;
+      track.style.visibility = visible ? "visible" : "hidden";
+      if (!visible) return;
+      const thumbHeight = Math.max(36, (lesson.clientHeight / lesson.scrollHeight) * trackHeight);
+      const travel = Math.max(1, trackHeight - thumbHeight);
+      thumb.style.height = `${thumbHeight}px`;
+      thumb.style.transform = `translateY(${(lesson.scrollTop / max) * travel}px)`;
+    };
+
+    sync();
+    lesson.addEventListener("scroll", sync, { passive: true });
+    const observer = new ResizeObserver(sync);
+    observer.observe(stage);
+    observer.observe(pane);
+    const article = lesson.querySelector("article");
+    if (article) observer.observe(article);
+    return () => {
+      lesson.removeEventListener("scroll", sync);
+      observer.disconnect();
+    };
+  }, [lessonId, stepNumber]);
 
   if (!located) {
     return <Navigate to="/" replace />;
@@ -44,8 +87,9 @@ export function LessonPage() {
         onInfo={() => setInfoOpen((open) => !open)}
         infoOpen={infoOpen}
       />
-      <div className="lesson-pane">
-        <main className="lesson">
+      <div className="lesson-stage" ref={stageRef}>
+        <div className="lesson-pane" ref={paneRef}>
+          <main className="lesson" ref={lessonRef}>
         <article>
           <p className="eyebrow">
             {located.category.title} · Part {index + 1}
@@ -72,9 +116,42 @@ export function LessonPage() {
             </figure>
           ) : null}
         </article>
-        </main>
+          </main>
+        </div>
+        <ProgressDock part={index + 1} total={lesson.steps.length} previous={previous} next={next} />
+        <div className="lesson-rail" aria-hidden="true">
+          <div
+            className="lesson-rail-track"
+            ref={trackRef}
+            onPointerDown={(event) => {
+              const lessonEl = lessonRef.current;
+              const track = trackRef.current;
+              const thumb = thumbRef.current;
+              if (!lessonEl || !track || !thumb) return;
+              const max = lessonEl.scrollHeight - lessonEl.clientHeight;
+              const travel = Math.max(1, track.clientHeight - thumb.clientHeight);
+              if (event.target === thumb) {
+                const startY = event.clientY;
+                const startScroll = lessonEl.scrollTop;
+                const move = (ev: PointerEvent) => {
+                  lessonEl.scrollTop = startScroll + ((ev.clientY - startY) / travel) * max;
+                };
+                const up = () => {
+                  window.removeEventListener("pointermove", move);
+                  window.removeEventListener("pointerup", up);
+                };
+                window.addEventListener("pointermove", move);
+                window.addEventListener("pointerup", up);
+                return;
+              }
+              const y = event.clientY - track.getBoundingClientRect().top - thumb.clientHeight / 2;
+              lessonEl.scrollTop = (y / travel) * max;
+            }}
+          >
+            <div className="lesson-rail-thumb" ref={thumbRef} />
+          </div>
+        </div>
       </div>
-      <ProgressDock part={index + 1} total={lesson.steps.length} previous={previous} next={next} />
       {infoOpen ? <InfoPanel lesson={lesson} part={index + 1} onClose={() => setInfoOpen(false)} /> : null}
       {accountOpen ? <AccountDialog onClose={() => setAccountOpen(false)} /> : null}
     </div>
