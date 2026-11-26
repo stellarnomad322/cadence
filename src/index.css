@@ -69,9 +69,11 @@ p {
 }
 
 .lesson-shell {
+  --scroll-thumb: #887a63;
   height: 100vh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
 }
 
 .topbar {
@@ -224,30 +226,58 @@ p {
   padding: 28px 0 36px;
 }
 
+.lesson-pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lesson-pane::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 2px;
+  bottom: 2px;
+  right: 1px;
+  width: 12px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  pointer-events: none;
+}
+
 .lesson-shell .lesson {
+  position: relative;
+  z-index: 1;
   width: 100%;
+  height: 100%;
   margin: 0;
   padding: 28px 16px 36px;
   overflow: auto;
-  scrollbar-color: var(--grove) var(--paper-deep);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .lesson-shell .lesson {
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
 }
 
 .lesson-shell .lesson::-webkit-scrollbar {
-  width: 12px;
+  width: 14px;
+}
+
+.lesson-shell .lesson::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .lesson-shell .lesson::-webkit-scrollbar-track {
-  background: var(--paper-deep);
+  background: transparent;
 }
 
 .lesson-shell .lesson::-webkit-scrollbar-thumb {
-  background: var(--grove);
-  border: 3px solid var(--paper-deep);
+  background: var(--scroll-thumb);
   border-radius: 999px;
-}
-
-.lesson-shell .lesson::-webkit-scrollbar-thumb:hover {
-  background: var(--ink);
 }
 
 .lede {

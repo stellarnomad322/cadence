@@ -44,7 +44,8 @@ export function LessonPage() {
         onInfo={() => setInfoOpen((open) => !open)}
         infoOpen={infoOpen}
       />
-      <main className="lesson">
+      <div className="lesson-pane">
+        <main className="lesson">
         <article>
           <p className="eyebrow">
             {located.category.title} · Part {index + 1}
@@ -71,7 +72,8 @@ export function LessonPage() {
             </figure>
           ) : null}
         </article>
-      </main>
+        </main>
+      </div>
       <ProgressDock part={index + 1} total={lesson.steps.length} previous={previous} next={next} />
       {infoOpen ? <InfoPanel lesson={lesson} part={index + 1} onClose={() => setInfoOpen(false)} /> : null}
       {accountOpen ? <AccountDialog onClose={() => setAccountOpen(false)} /> : null}
