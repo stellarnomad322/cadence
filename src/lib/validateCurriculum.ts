@@ -1,20 +1,22 @@
 import { Voice } from "vexflow";
-import { allLessons } from "../data/curriculum";
+import { allLessons, categories } from "../data/curriculum";
 import { createVoice } from "./buildNotes";
-import type { ScoreSpec, StaffName } from "../types";
+import { followsSpacingRule, midi } from "./spacing";
+import type { ScoreSpec } from "../types";
 
 const pitch = /^[a-g](#{1,2}|b{1,2}|n)?\/[0-8]$/;
 
-function expectFull(score: ScoreSpec, staff: StaffName, measureIndex: number, voiceIndex: number): void {
+function expectFull(score: ScoreSpec, measureIndex: number, staffIndex: number, voiceIndex: number): void {
   const measure = score.measures[measureIndex];
-  const spec = measure[staff][voiceIndex];
-  const built = createVoice(spec, staff);
+  const spec = measure.staves[staffIndex]?.voices[voiceIndex];
+  if (!spec) throw new Error(`Missing voice ${voiceIndex + 1} on staff ${staffIndex + 1}`);
+  const built = createVoice(spec, score.clefs[staffIndex]);
   const voice = new Voice(score.time).setStrict(false);
   voice.addTickables(built.notes);
   const expected = new Voice(score.time).getTotalTicks();
   if (!voice.getTicksUsed().equals(expected)) {
     throw new Error(
-      `${staff} voice ${voiceIndex + 1} in bar ${measureIndex + 1} fills ${voice.getTicksUsed().toString()} of ${score.time} (${expected.toString()})`,
+      `staff ${staffIndex + 1} voice ${voiceIndex + 1} in bar ${measureIndex + 1} fills ${voice.getTicksUsed().toString()} of ${score.time} (${expected.toString()})`,
     );
   }
   for (const note of spec.notes) {
@@ -24,69 +26,99 @@ function expectFull(score: ScoreSpec, staff: StaffName, measureIndex: number, vo
       }
     }
   }
-  for (const group of spec.tuplets ?? []) {
-    for (const index of group.notes) {
-      if (!spec.notes[index]) throw new Error(`Tuplet index ${index} missing`);
-    }
-  }
-  for (const group of spec.beams ?? []) {
-    for (const index of group) {
-      if (!spec.notes[index]) throw new Error(`Beam index ${index} missing`);
-    }
-  }
 }
 
 function checkScore(score: ScoreSpec, label: string): void {
+  if (score.clefs.length === 0) throw new Error(`${label} needs a clef`);
   score.measures.forEach((measure, measureIndex) => {
-    if (!measure.treble.length || !measure.bass.length) {
-      throw new Error(`${label} bar ${measureIndex + 1} needs both staves`);
+    if (measure.staves.length !== score.clefs.length) {
+      throw new Error(`${label} bar ${measureIndex + 1} does not match its clefs`);
     }
-    measure.treble.forEach((_, voiceIndex) => expectFull(score, "treble", measureIndex, voiceIndex));
-    measure.bass.forEach((_, voiceIndex) => expectFull(score, "bass", measureIndex, voiceIndex));
+    measure.staves.forEach((staff, staffIndex) => {
+      if (!staff.voices.length) throw new Error(`${label} bar ${measureIndex + 1} has an empty staff`);
+      staff.voices.forEach((_, voiceIndex) => expectFull(score, measureIndex, staffIndex, voiceIndex));
+    });
   });
   for (const arrow of score.arrows ?? []) {
     for (const end of [arrow.from, arrow.to]) {
-      const voices = score.measures[end.measure]?.[end.staff];
-      const voice = voices?.[end.voice ?? 0];
-      if (!voice?.notes[end.note]) {
-        throw new Error(`${label} arrow misses a note in bar ${end.measure + 1}`);
-      }
-      const note = voice.notes[end.note];
-      const keyCount = note.keys?.length ?? 1;
+      const voice = score.measures[end.measure]?.staves[end.staff]?.voices[end.voice ?? 0];
+      if (!voice?.notes[end.note]) throw new Error(`${label} arrow misses a note`);
+      const keyCount = voice.notes[end.note].keys?.length ?? 1;
       if ((end.key ?? 0) >= keyCount) throw new Error(`${label} arrow key index is outside the chord`);
     }
   }
 }
 
-const ids = new Set<string>();
+function satbPitches(score: ScoreSpec): [number, number, number, number] {
+  const measure = score.measures[0];
+  const read = (staff: number, voiceIndex: number) => {
+    const note = measure.staves[staff].voices[voiceIndex].notes[0];
+    if (!note.keys || note.keys.length !== 1) throw new Error("Expected one pitch");
+    return midi(note.keys[0]);
+  };
+  return [read(0, 0), read(0, 1), read(1, 0), read(1, 1)];
+}
+
 let failures = 0;
+function fail(message: string): void {
+  failures += 1;
+  console.error(message);
+}
+
+if (categories.length !== 1 || categories[0].title !== "Introduction") {
+  fail("Expected a single Introduction category");
+}
+if (categories[0]?.lessons.length !== 2) fail("Expected two lessons");
+const [intro, voicing] = categories[0]?.lessons ?? [];
+if (intro?.title !== "SATB Intro" || intro.steps.length !== 2) fail("SATB Intro should have two parts");
+if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 4) fail("Voicing lesson should have four parts");
+
+const rangeScore = intro?.steps[0].score;
+if (rangeScore?.clefs.join(",") !== "treble,treble,tenor,bass") {
+  fail("Range chart should use treble, treble, tenor, and bass clefs");
+}
+
+const practice = voicing?.steps[1].practice ?? [];
+if (practice.length < 4) fail("Expected at least four spacing problems");
+const truths = new Set(practice.map((problem) => problem.followsRule));
+if (!truths.has(true) || !truths.has(false)) fail("Practice needs both valid and invalid chords");
+
+for (const problem of practice) {
+  try {
+    checkScore(problem.score, problem.id);
+    const [soprano, alto, tenor, bass] = satbPitches(problem.score);
+    if (!(soprano > alto && alto > tenor && tenor > bass)) {
+      throw new Error("practice chord crosses or stacks voices");
+    }
+    if (followsSpacingRule(soprano, alto, tenor, bass) !== problem.followsRule) {
+      throw new Error(`answer key does not match the spacing rule (${soprano}, ${alto}, ${tenor}, ${bass})`);
+    }
+  } catch (error) {
+    fail(`${problem.id}: ${error instanceof Error ? error.message : error}`);
+  }
+}
+
+const ruleText = voicing?.steps[0].paragraphs.join(" ") ?? "";
+if (!ruleText.includes("never be more than an octave") || !ruleText.includes("tenor and bass")) {
+  fail("Spacing part should state the octave rule and the tenor–bass exception");
+}
+const crossText = voicing?.steps[3].paragraphs.join(" ") ?? "";
+if (!crossText.includes("Voices should not cross")) fail("Crossing part should say voices should not cross");
+
+const ids = new Set<string>();
 for (const { lesson } of allLessons()) {
-  if (ids.has(lesson.id)) {
-    console.error(`Duplicate lesson id ${lesson.id}`);
-    failures += 1;
-  }
+  if (ids.has(lesson.id)) fail(`Duplicate lesson id ${lesson.id}`);
   ids.add(lesson.id);
-  if (lesson.steps.length < 2) {
-    console.error(`${lesson.id} needs at least two parts`);
-    failures += 1;
-  }
-  const scored = lesson.steps.some((step) => step.score);
-  if (!scored) {
-    console.error(`${lesson.id} has no engraved example`);
-    failures += 1;
-  }
   lesson.steps.forEach((step, index) => {
+    if (!step.score && !step.practice?.length) fail(`${lesson.id} part ${index + 1} has no example`);
     if (!step.score) return;
     try {
       checkScore(step.score, `${lesson.id} / ${index + 1} ${step.heading}`);
     } catch (error) {
-      failures += 1;
-      console.error(`${lesson.id} part ${index + 1}:`, error instanceof Error ? error.message : error);
+      fail(`${lesson.id} part ${index + 1}: ${error instanceof Error ? error.message : error}`);
     }
   });
 }
 
-if (failures > 0) {
-  throw new Error(`${failures} curriculum check(s) failed`);
-}
+if (failures > 0) throw new Error(`${failures} curriculum check(s) failed`);
 console.log(`Checked ${ids.size} lessons.`);

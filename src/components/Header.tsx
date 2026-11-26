@@ -33,7 +33,7 @@ export function Header({ query, onQuery, lessonTitle, onAccount, onInfo, infoOpe
             <input
               type="search"
               value={query ?? ""}
-              placeholder="Search lessons, chords, meters"
+              placeholder="Search lessons and concepts"
               onChange={(event) => onQuery?.(event.target.value)}
               autoComplete="off"
             />

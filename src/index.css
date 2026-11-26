@@ -210,6 +210,7 @@ p {
 .step-arrow:focus-visible,
 .primary:focus-visible,
 .ghost:focus-visible,
+.choices button:focus-visible,
 .search input:focus-visible,
 .dialog input:focus-visible {
   outline: 2px solid var(--accent);
@@ -403,6 +404,80 @@ p {
 .staff-error {
   color: var(--accent);
   padding: 12px;
+}
+
+.practice {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.practice li {
+  padding: 16px 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.practice h3 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+
+.practice li > p {
+  margin-top: 6px;
+}
+
+.practice .plate {
+  margin-top: 12px;
+  box-shadow: none;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.choices button {
+  min-width: 96px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+}
+
+.choices button.right {
+  background: var(--grove);
+  border-color: var(--grove);
+  color: white;
+}
+
+.choices button.wrong {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.verdict {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.verdict.good {
+  background: rgba(31, 74, 67, 0.12);
+}
+
+.verdict.bad {
+  background: rgba(141, 47, 42, 0.1);
 }
 
 .diagram {

@@ -1,16 +1,22 @@
 import { Annotation, AnnotationHorizontalJustify, AnnotationVerticalJustify, Dot, StaveNote, Stem, Tuplet } from "vexflow";
-import type { StaffName, VoiceSpec } from "../types";
+import type { ClefName, VoiceSpec } from "../types";
 
 export interface BuiltVoice {
   notes: StaveNote[];
   tuplets: Tuplet[];
 }
 
-export function createVoice(spec: VoiceSpec, staff: StaffName): BuiltVoice {
-  const clef = staff === "bass" ? "bass" : "treble";
+const REST_KEY: Record<ClefName, string> = {
+  treble: "b/4",
+  bass: "d/3",
+  alto: "c/4",
+  tenor: "a/3",
+};
+
+export function createVoice(spec: VoiceSpec, clef: ClefName): BuiltVoice {
   const notes = spec.notes.map((item) => {
     const isRest = item.duration.includes("r") || !item.keys?.length;
-    const keys = isRest ? [staff === "bass" ? "d/3" : "b/4"] : item.keys;
+    const keys = isRest ? [REST_KEY[clef]] : item.keys;
     if (!keys || keys.length === 0) {
       throw new Error("A note needs pitches or a rest duration.");
     }

@@ -5,6 +5,7 @@ import { Diagram } from "../components/Diagrams";
 import { GrandStaff } from "../components/GrandStaff";
 import { Header } from "../components/Header";
 import { InfoPanel } from "../components/InfoPanel";
+import { Practice } from "../components/Practice";
 import { ProgressDock } from "../components/ProgressDock";
 import { findLesson, lessonByOffset } from "../data/curriculum";
 
@@ -52,6 +53,7 @@ export function LessonPage() {
             <p key={paragraph}>{paragraph}</p>
           ))}
           {current.score ? <GrandStaff score={current.score} /> : null}
+          {current.practice ? <Practice key={`${lesson.id}-${index}`} problems={current.practice} /> : null}
           {current.diagram ? (
             <figure className="plate diagram-plate">
               <Diagram spec={current.diagram} />

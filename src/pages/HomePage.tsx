@@ -59,7 +59,7 @@ export function HomePage() {
       />
       <main className="home">
         <p className="lede">
-          Fourteen lessons in voice leading, chromatic harmony, form, meter, and post-tonal pitch. Every example is engraved on a grand staff.
+          Two lessons on four-part writing: where soprano, alto, tenor, and bass sit, then how to space them.
         </p>
         {visible.length === 0 ? (
           <p className="empty">No lessons match “{query.trim()}”.</p>
