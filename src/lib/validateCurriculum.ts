@@ -163,6 +163,7 @@ const truths = new Set(practice.map((problem) => problem.followsRule));
 if (!truths.has(true) || !truths.has(false)) fail("Practice needs both valid and invalid chords");
 
 for (const problem of practice) {
+  if (/\b(major|minor)\b/i.test(problem.prompt)) fail(`${problem.id} should not name the key`);
   try {
     checkScore(problem.score, problem.id);
     const [soprano, alto, tenor, bass] = satbPitches(problem.score);
@@ -190,7 +191,19 @@ if (
 ) {
   fail("Overlap part should define both directions");
 }
-const doublingText = voicing?.steps[5].paragraphs.join(" ") ?? "";
+const doublingText = (voicing?.steps[5].paragraphs.join(" ") ?? "").replaceAll("**", "");
+const doublingLabels = voicing?.steps[5].score?.measures.flatMap((measure) =>
+  measure.staves.flatMap((staff) => staff.voices.flatMap((voice) => voice.notes.map((item) => item.text))),
+);
+if (doublingLabels?.some((label) => label !== "root" && label !== "3rd" && label !== "5th")) {
+  fail("Doubling staff should label only root, 3rd, and 5th");
+}
+const doublingColors = voicing?.steps[5].score?.measures.flatMap((measure) =>
+  measure.staves.flatMap((staff) => staff.voices.flatMap((voice) => voice.notes.map((item) => item.textColor))),
+);
+if (doublingColors?.some((color) => color !== "#8d2f2a")) {
+  fail("Doubling interval words should be the accent red");
+}
 if (!doublingText.includes("two roots, one 3rd, and one 5th") || !doublingText.includes("three roots and a 3rd")) {
   fail("Doubling part should give the tonic options");
 }
@@ -208,6 +221,36 @@ if (!tendencyText.toLowerCase().includes("doubling tendency tones should be avoi
 const motionText = leading?.steps[0].paragraphs.join(" ") ?? "";
 for (const word of ["Neighbor", "Passing", "Oblique", "Parallel", "Similar", "Contrary"]) {
   if (!motionText.includes(word)) fail(`Motion part should explain ${word.toLowerCase()} motion`);
+}
+const motionScore = leading?.steps[0].score;
+function hasMotionArrow(measure: number, voice: number, from: number, to: number): boolean {
+  return (
+    motionScore?.arrows?.some(
+      (arrow) =>
+        arrow.from.measure === measure &&
+        (arrow.from.voice ?? 0) === voice &&
+        arrow.from.note === from &&
+        arrow.to.measure === measure &&
+        (arrow.to.voice ?? 0) === voice &&
+        arrow.to.note === to,
+    ) ?? false
+  );
+}
+if (
+  !hasMotionArrow(0, 0, 0, 1) ||
+  !hasMotionArrow(0, 0, 1, 2) ||
+  !hasMotionArrow(1, 0, 0, 1) ||
+  !hasMotionArrow(1, 0, 1, 2) ||
+  !hasMotionArrow(2, 1, 0, 1) ||
+  hasMotionArrow(2, 0, 0, 1) ||
+  !hasMotionArrow(3, 0, 0, 1) ||
+  !hasMotionArrow(3, 1, 0, 1) ||
+  !hasMotionArrow(4, 0, 0, 1) ||
+  !hasMotionArrow(4, 1, 0, 1) ||
+  !hasMotionArrow(5, 0, 0, 1) ||
+  !hasMotionArrow(5, 1, 0, 1)
+) {
+  fail("Motion staff should arrow the notes that move, and not the held oblique note");
 }
 const resolveText = leading?.steps[1].paragraphs.join(" ") ?? "";
 if (!resolveText.includes("must resolve up to the tonic") || !resolveText.includes("fall to the 5th")) {

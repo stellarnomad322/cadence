@@ -13,7 +13,7 @@ import {
   Voice,
 } from "vexflow";
 import type { Anchor, ArrowSpec, MeasureSpec, ScoreSpec, VoiceSpec } from "../types";
-import { createVoice } from "./buildNotes";
+import { alignIntervalLabels, createVoice } from "./buildNotes";
 
 const KEY_ACCIDENTALS: Record<string, number> = {
   C: 0,
@@ -98,6 +98,7 @@ export function renderScore(host: HTMLDivElement, score: ScoreSpec, width: numbe
     let x = leftPad;
     const usable = pixelWidth - leftPad - 8;
 
+    const prepared: PreparedMeasure[] = [];
     systemMeasures.forEach((measure, index) => {
       if (measure.staves.length !== score.clefs.length) {
         throw new Error(`Measure ${systemIndex * perSystem + index + 1} does not match the clefs.`);
@@ -148,8 +149,9 @@ export function renderScore(host: HTMLDivElement, score: ScoreSpec, width: numbe
         context.restore();
       }
 
-      const drawn = drawMeasure(measure, staveList, score, context, beats, beatValue, key);
-      drawn.forEach((voices, staffIndex) => {
+      const item = prepareMeasure(measure, staveList, score, beats, beatValue, key);
+      prepared.push(item);
+      item.notes.forEach((voices, staffIndex) => {
         voices.forEach((notes, voiceIndex) => {
           notes.forEach((note, noteIndex) => placed.set(anchorId(globalIndex, staffIndex, voiceIndex, noteIndex), note));
         });
@@ -157,6 +159,8 @@ export function renderScore(host: HTMLDivElement, score: ScoreSpec, width: numbe
 
       x += measureWidth;
     });
+    alignIntervalLabels(prepared.flatMap((item) => item.notes.flat(2)));
+    prepared.forEach((item) => item.draw(context));
   });
 
   for (const arrow of score.arrows ?? []) {
@@ -203,15 +207,19 @@ function drawArrowLabel(
   context.restore();
 }
 
-function drawMeasure(
+interface PreparedMeasure {
+  notes: StaveNote[][][];
+  draw: (context: ReturnType<Renderer["getContext"]>) => void;
+}
+
+function prepareMeasure(
   measure: MeasureSpec,
   staveList: Stave[],
   score: ScoreSpec,
-  context: ReturnType<Renderer["getContext"]>,
   beats: number,
   beatValue: number,
   key: string,
-): StaveNote[][][] {
+): PreparedMeasure {
   const built = measure.staves.map((staff, staffIndex) =>
     staff.voices.map((voice) => createVoice(voice, score.clefs[staffIndex])),
   );
@@ -232,12 +240,23 @@ function drawMeasure(
   const justify = Math.max(staveList[0].getNoteEndX() - staveList[0].getNoteStartX() - 10, 36);
   new Formatter().joinVoices(all).format(all, justify);
   alignStackedNoteheads(built);
-  voices.forEach((staffVoices, staffIndex) => {
-    staffVoices.forEach((voice) => voice.draw(context, staveList[staffIndex]));
+  built.forEach((staff, staffIndex) => {
+    for (const voice of staff) {
+      for (const note of voice.notes) {
+        if (!note.getStave()) note.setStave(staveList[staffIndex]);
+      }
+    }
   });
-  beams.forEach((beam) => beam.setContext(context).draw());
-  tuplets.forEach((tuplet) => tuplet.setContext(context).draw());
-  return built.map((staff) => staff.map((voice) => voice.notes));
+  return {
+    notes: built.map((staff) => staff.map((voice) => voice.notes)),
+    draw(context) {
+      voices.forEach((staffVoices, staffIndex) => {
+        staffVoices.forEach((voice) => voice.draw(context, staveList[staffIndex]));
+      });
+      beams.forEach((beam) => beam.setContext(context).draw());
+      tuplets.forEach((tuplet) => tuplet.setContext(context).draw());
+    },
+  };
 }
 
 /** A second or a unison shifts the lower notehead right. Thirds and wider stay in one column. */

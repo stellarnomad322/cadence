@@ -4,6 +4,12 @@ function note(duration: string, pitch: string, text?: string, textPosition?: "to
   return { duration, keys: [pitch], text, textPosition };
 }
 
+const intervalRed = "#8d2f2a";
+
+function interval(duration: string, pitch: string, text: string, textPosition: "top" | "bottom"): NoteSpec {
+  return { duration, keys: [pitch], text, textPosition, textColor: intervalRed };
+}
+
 function voice(notes: NoteSpec[], stem?: StemDirection): VoiceSpec {
   return { notes, stem, autoBeam: false };
 }
@@ -130,25 +136,25 @@ const overlap: ScoreSpec = grand(
 );
 
 const doubling: ScoreSpec = grand(
-  "Three C major tonics. The first and the middle double the root and keep the 3rd and the 5th. The last has three roots and a 3rd.",
+  "Three C major tonics. The first and the middle double the **root** and keep the **3rd** and the **5th**. The last has three **roots** and a **3rd**.",
   [
     satb(
-      voice([note("w", "g/4", "5th", "top")], "up"),
-      voice([note("w", "e/4", "3rd", "bottom")], "down"),
-      voice([note("w", "c/4", "root", "top")], "up"),
-      voice([note("w", "c/3", "root", "bottom")], "down"),
+      voice([interval("w", "g/4", "5th", "top")], "up"),
+      voice([interval("w", "e/4", "3rd", "bottom")], "down"),
+      voice([interval("w", "c/4", "root", "top")], "up"),
+      voice([interval("w", "c/3", "root", "bottom")], "down"),
     ),
     satb(
-      voice([note("w", "c/5", "root", "top")], "up"),
-      voice([note("w", "e/4", "3rd", "bottom")], "down"),
-      voice([note("w", "g/3", "5th", "top")], "up"),
-      voice([note("w", "c/3", "root", "bottom")], "down"),
+      voice([interval("w", "c/5", "root", "top")], "up"),
+      voice([interval("w", "e/4", "3rd", "bottom")], "down"),
+      voice([interval("w", "g/3", "5th", "top")], "up"),
+      voice([interval("w", "c/3", "root", "bottom")], "down"),
     ),
     satb(
-      voice([note("w", "c/5", "root", "top")], "up"),
-      voice([note("w", "e/4", "3rd", "bottom")], "down"),
-      voice([note("w", "c/4", "root", "top")], "up"),
-      voice([note("w", "c/3", "root", "bottom")], "down"),
+      voice([interval("w", "c/5", "root", "top")], "up"),
+      voice([interval("w", "e/4", "3rd", "bottom")], "down"),
+      voice([interval("w", "c/4", "root", "top")], "up"),
+      voice([interval("w", "c/3", "root", "bottom")], "down"),
     ),
   ],
   { measureLabels: ["First tonic", "Final tonic", "Three roots"] },
@@ -214,8 +220,29 @@ const tendencies: ScoreSpec = treble(
   { measureLabels: ["2nd", "4th", "7th", "Doubled 7th"] },
 );
 
+function motionArrow(measure: number, voiceIndex: number, from: number, to: number): ArrowSpec {
+  return {
+    from: { measure, staff: 0, voice: voiceIndex, note: from },
+    to: { measure, staff: 0, voice: voiceIndex, note: to },
+  };
+}
+
+const motionArrows: ArrowSpec[] = [
+  motionArrow(0, 0, 0, 1),
+  motionArrow(0, 0, 1, 2),
+  motionArrow(1, 0, 0, 1),
+  motionArrow(1, 0, 1, 2),
+  motionArrow(2, 1, 0, 1),
+  motionArrow(3, 0, 0, 1),
+  motionArrow(3, 1, 0, 1),
+  motionArrow(4, 0, 0, 1),
+  motionArrow(4, 1, 0, 1),
+  motionArrow(5, 0, 0, 1),
+  motionArrow(5, 1, 0, 1),
+];
+
 const motions: ScoreSpec = treble(
-  "Neighbor and passing are one voice. Oblique, parallel, similar, and contrary are two voices.",
+  "Neighbor and passing are one voice. Oblique, parallel, similar, and contrary are two voices. Red arrows follow the notes that move.",
   [
     { staves: [{ voices: [voice([note("q", "c/4"), note("q", "d/4"), note("q", "c/4"), rest("qr")])] }] },
     { staves: [{ voices: [voice([note("q", "c/4"), note("q", "d/4"), note("q", "e/4"), rest("qr")])] }] },
@@ -260,7 +287,7 @@ const motions: ScoreSpec = treble(
       ],
     },
   ],
-  { measureLabels: ["Neighbor", "Passing", "Oblique", "Parallel", "Similar", "Contrary"] },
+  { measureLabels: ["Neighbor", "Passing", "Oblique", "Parallel", "Similar", "Contrary"], arrows: motionArrows },
 );
 
 const resolutionArrows: ArrowSpec[] = [
@@ -584,7 +611,7 @@ export const categories: Category[] = [
             practice: [
               {
                 id: "close-c",
-                prompt: "C major. Does this follow the spacing rule?",
+                prompt: "Does this follow the spacing rule?",
                 followsRule: true,
                 explanation:
                   "Yes. Soprano G4 to alto E4 is a minor third, alto to tenor C4 is a major third, and tenor to bass C3 is an octave. None of those is more than an octave.",
@@ -592,7 +619,7 @@ export const categories: Category[] = [
               },
               {
                 id: "wide-f",
-                prompt: "F major. Does this follow the spacing rule?",
+                prompt: "Does this follow the spacing rule?",
                 followsRule: false,
                 explanation:
                   "No. Soprano C5 to alto A3 is a minor tenth, more than an octave. That pair is not tenor and bass, so the gap is too wide.",
@@ -600,7 +627,7 @@ export const categories: Category[] = [
               },
               {
                 id: "wide-bass-g",
-                prompt: "G major. Does this follow the spacing rule?",
+                prompt: "Does this follow the spacing rule?",
                 followsRule: true,
                 explanation:
                   "Yes. Soprano B4 to alto G4 is a major third, and alto to tenor D4 is a perfect fourth. Tenor D4 to bass G2 is more than an octave, and that is the pair the rule allows.",
@@ -608,7 +635,7 @@ export const categories: Category[] = [
               },
               {
                 id: "wide-at-am",
-                prompt: "A minor. Does this follow the spacing rule?",
+                prompt: "Does this follow the spacing rule?",
                 followsRule: false,
                 explanation:
                   "No. Alto C5 to tenor A3 is a minor tenth. Alto and tenor have to stay within an octave. The wide gap is not between tenor and bass.",
@@ -646,9 +673,9 @@ export const categories: Category[] = [
             heading: "Doubling",
             paragraphs: [
               "Doubling means two singers sing the same note. A triad has three pitches and four-part writing has four singers, so one chord tone has to be assigned twice.",
-              "The first tonic can have two roots, one 3rd, and one 5th. The first chord is that C major: root in the tenor and the bass, 3rd in the alto, 5th in the soprano.",
-              "The final tonic has two options: two roots, one 3rd, and one 5th, or three roots and a 3rd. The middle chord keeps the 5th, with the root in the soprano and the bass. The last chord omits the 5th: the root is in the soprano, tenor, and bass, and the alto keeps the 3rd.",
-              "Two roots and two thirds should generally be avoided. It is important not to omit the 3rds.",
+              "The first tonic can have two **roots**, one **3rd**, and one **5th**. The first chord is that C major: the **root** is in the tenor and the bass, the **3rd** is in the alto, and the **5th** is in the soprano.",
+              "The final tonic has two options: two **roots**, one **3rd**, and one **5th**, or three **roots** and a **3rd**. The middle chord has the **root** in the soprano and the bass, the **3rd** in the alto, and the **5th** in the tenor. The last chord has the **root** in the soprano, tenor, and bass, and the **3rd** in the alto. It omits the **5th**.",
+              "Two **roots** and two **thirds** should generally be avoided. It is important not to omit the **3rds**.",
             ],
             score: doubling,
           },
@@ -694,7 +721,7 @@ export const categories: Category[] = [
             heading: "Types of motion",
             paragraphs: [
               "One voice can move by step in two ways. Neighbor motion steps away and comes back: C steps up to D, then returns to C. A lower neighbor would step down and come back. Passing motion steps between two different notes: D passes from C up to E.",
-              "Two voices move in one of four ways. Oblique motion holds one voice still while the other moves. Parallel motion sends both the same direction by the same interval, here up a step, staying a third apart. Similar motion sends both the same direction by different intervals: the upper voice rises a third while the lower voice rises a step. Contrary motion sends them in opposite directions.",
+              "Two voices move in one of four ways. Oblique motion holds one voice still while the other moves. Parallel motion sends both the same direction by the same interval, here up a step, staying a third apart. Similar motion sends both the same direction by different intervals: the upper voice rises a third while the lower voice rises a step. Contrary motion sends them in opposite directions. Red arrows follow the notes that move.",
             ],
             score: motions,
           },

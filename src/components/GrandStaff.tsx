@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ScoreSpec } from "../types";
+import { plainText, RichText } from "./RichText";
 import { renderScore } from "../lib/renderScore";
 
 export function GrandStaff({ score }: { score: ScoreSpec }) {
@@ -35,9 +36,11 @@ export function GrandStaff({ score }: { score: ScoreSpec }) {
 
   return (
     <figure className="plate">
-      <div ref={hostRef} className="staff-host" role="img" aria-label={score.caption} />
+      <div ref={hostRef} className="staff-host" role="img" aria-label={plainText(score.caption)} />
       {error ? <p className="staff-error">{error}</p> : null}
-      <figcaption>{score.caption}</figcaption>
+      <figcaption>
+        <RichText text={score.caption} />
+      </figcaption>
     </figure>
   );
 }

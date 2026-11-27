@@ -10,6 +10,8 @@ export interface NoteSpec {
   /** Analytical label printed with the note. Not performed text. */
   text?: string;
   textPosition?: TextPlacement;
+  /** CSS color for `text`. Interval labels use the site accent. */
+  textColor?: string;
 }
 
 export interface TupletSpec {

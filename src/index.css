@@ -433,6 +433,10 @@ p {
   margin-top: 12px;
 }
 
+.interval-word {
+  color: var(--accent);
+}
+
 .lesson article > .plate + p {
   margin-top: 26px;
 }
