@@ -462,6 +462,42 @@ const innerSketch: ScoreSpec = grand(
   { measureLabels: ["I to V", "Final I"] },
 );
 
+function tonicPhrase(
+  caption: string,
+  chords: Array<{ numeral: string; soprano: string; alto: string; tenor: string; bass: string }>,
+): ScoreSpec {
+  return grand(
+    caption,
+    chords.map((chord) =>
+      satb(
+        voice([note("w", chord.soprano)], "up"),
+        voice([note("w", chord.alto)], "down"),
+        voice([note("w", chord.tenor)], "up"),
+        voice([note("w", chord.bass, chord.numeral, "bottom")], "down"),
+      ),
+    ),
+    { measureLabels: chords.map((chord) => chord.numeral) },
+  );
+}
+
+const leadingToneResolves: ScoreSpec = tonicPhrase(
+  "The soprano’s B is the leading tone, and it rises to C.",
+  [
+    { numeral: "I", soprano: "c/5", alto: "g/4", tenor: "e/4", bass: "c/3" },
+    { numeral: "V", soprano: "b/4", alto: "g/4", tenor: "d/4", bass: "g/3" },
+    { numeral: "I", soprano: "c/5", alto: "g/4", tenor: "e/4", bass: "c/3" },
+  ],
+);
+
+const leadingToneOption: ScoreSpec = tonicPhrase(
+  "The tenor’s B is the leading tone, and it falls to G.",
+  [
+    { numeral: "I", soprano: "e/5", alto: "g/4", tenor: "c/4", bass: "c/3" },
+    { numeral: "V", soprano: "d/5", alto: "g/4", tenor: "b/3", bass: "g/3" },
+    { numeral: "I", soprano: "c/5", alto: "e/4", tenor: "g/3", bass: "c/3" },
+  ],
+);
+
 export const categories: Category[] = [
   {
     id: "introduction",
@@ -838,7 +874,43 @@ export const categories: Category[] = [
     title: "Harmony 1",
     blurb: "Diatonic harmony, from tonic and dominant through embellishment.",
     lessons: [
-      emptyLesson("i-v-v7", "I, V, V7"),
+      {
+        id: "i-v-v7",
+        title: "I, V, V7",
+        summary: "I is home, V is the goal before the return, and the leading tone resolves.",
+        concepts: ["tonic", "dominant", "leading tone"],
+        objectives: [
+          "Hear I–V–I as the cycle of a phrase and of a whole piece.",
+          "Resolve 7 up to 1 in the soprano, and know the inner-voice option.",
+          "Do not double the leading tone, and raise 7 in a minor V chord.",
+        ],
+        prerequisites: ["SATB voices and clefs", "Leading-tone resolution"],
+        steps: [
+          {
+            heading: "I–V–I",
+            paragraphs: [
+              "The fundamental progression of Western music, in the big picture and in the small one, is I–V–I. I is home. V is the place you always go, the goal, before you return home. That trip makes a cycle, an arrow of time.",
+              "On the small scale, I–V–I is in just about every phrase, and the cycle repeats through the piece. On the large scale, a whole piece can be heard as one big I–V–I: in the beginning there was a tonic, then time passes, and then “the end.”",
+              "Scale degree 7 in the soprano must resolve to 1. Scale degree 7 in an inner voice has one other option: it may fall to the 5th of the tonic.",
+              "Never double the leading tone, scale degree 7. In minor, 7 has to be raised in the V chord so that the chord has a leading tone.",
+            ],
+            examples: [
+              {
+                paragraphs: [
+                  "The leading tone must resolve in this scenario. The soprano sings B in the V chord, so the next soprano note is C.",
+                ],
+                score: leadingToneResolves,
+              },
+              {
+                paragraphs: [
+                  "The leading tone has another option in this scenario. The tenor sings B in the V chord, and that B falls to G, the 5th of the tonic.",
+                ],
+                score: leadingToneOption,
+              },
+            ],
+          },
+        ],
+      },
       emptyLesson("i6-v6", "I6, V6"),
       emptyLesson("v64-vii6", "V64, vii°6"),
       emptyLesson("v7-inversions", "V7 inversions"),

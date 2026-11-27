@@ -95,7 +95,57 @@ const harmonyLessons = categories[1]?.lessons ?? [];
 if (harmonyLessons.map((lesson) => lesson.title).join("\n") !== harmonyTitles.join("\n")) {
   fail("Harmony 1 lessons are missing or out of order");
 }
-if (harmonyLessons.some((lesson) => lesson.steps.length !== 0)) fail("Harmony 1 lessons should be empty");
+const [tonicDominant, ...laterHarmony] = harmonyLessons;
+if (laterHarmony.some((lesson) => lesson.steps.length !== 0)) fail("Later Harmony 1 lessons should still be empty");
+if (tonicDominant?.steps.length !== 1 || tonicDominant.steps[0].heading !== "I–V–I") {
+  fail("I, V, V7 should open with an I–V–I part");
+}
+const tonicText = [
+  ...(tonicDominant?.steps[0].paragraphs ?? []),
+  ...(tonicDominant?.steps[0].examples?.flatMap((example) => example.paragraphs) ?? []),
+].join(" ");
+if (!tonicText.includes("I–V–I") || !tonicText.includes("arrow of time") || !tonicText.includes("the end")) {
+  fail("The I–V–I part should describe the cycle");
+}
+if (!tonicText.includes("must resolve to 1") || !tonicText.includes("one other option")) {
+  fail("The I–V–I part should state the leading-tone resolutions");
+}
+if (!tonicText.includes("Never double the leading tone") || !tonicText.includes("raised in the V chord")) {
+  fail("The I–V–I part should state the doubling rule");
+}
+if (!tonicText.includes("must resolve in this scenario") || !tonicText.includes("another option in this scenario")) {
+  fail("Each I–V–I staff needs its leading-tone sentence");
+}
+const tonicExamples = tonicDominant?.steps[0].examples ?? [];
+const voicesOf = (score: ScoreSpec, measure: number) =>
+  [0, 1].flatMap((staff) =>
+    score.measures[measure].staves[staff].voices.map((voice) => voice.notes[0].keys?.[0]),
+  );
+if (tonicExamples.length !== 2) fail("I–V–I should have two staves");
+const mustResolve = tonicExamples[0]?.score;
+const otherOption = tonicExamples[1]?.score;
+if (
+  !mustResolve ||
+  JSON.stringify([0, 1, 2].map((measure) => voicesOf(mustResolve, measure))) !==
+    JSON.stringify([
+      ["c/5", "g/4", "e/4", "c/3"],
+      ["b/4", "g/4", "d/4", "g/3"],
+      ["c/5", "g/4", "e/4", "c/3"],
+    ])
+) {
+  fail("The first I–V–I should be C–G–E–C, B–G–D–G, C–G–E–C");
+}
+if (
+  !otherOption ||
+  JSON.stringify([0, 1, 2].map((measure) => voicesOf(otherOption, measure))) !==
+    JSON.stringify([
+      ["e/5", "g/4", "c/4", "c/3"],
+      ["d/5", "g/4", "b/3", "g/3"],
+      ["c/5", "e/4", "g/3", "c/3"],
+    ])
+) {
+  fail("The second I–V–I should be E–G–C–C, D–G–B–G, C–E–G–C");
+}
 const [intro, voicing, leading, sculpting] = categories[0]?.lessons ?? [];
 if (intro?.title !== "SATB Intro" || intro.steps.length !== 2) fail("SATB Intro should have two parts");
 if (voicing?.title !== "4-Part Voicing Rules" || voicing.steps.length !== 7) fail("Voicing lesson should have seven parts");
