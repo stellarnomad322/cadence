@@ -97,8 +97,53 @@ if (harmonyLessons.map((lesson) => lesson.title).join("\n") !== harmonyTitles.jo
 }
 const [tonicDominant, ...laterHarmony] = harmonyLessons;
 if (laterHarmony.some((lesson) => lesson.steps.length !== 0)) fail("Later Harmony 1 lessons should still be empty");
-if (tonicDominant?.steps.length !== 1 || tonicDominant.steps[0].heading !== "I–V–I") {
+if (tonicDominant?.steps.length !== 2 || tonicDominant.steps[0].heading !== "I–V–I") {
   fail("I, V, V7 should open with an I–V–I part");
+}
+const cadenceStep = tonicDominant?.steps[1];
+if (cadenceStep?.heading !== "Cadences") fail("I, V, V7 should have a Cadences part after I–V–I");
+const cadenceText = [
+  ...(cadenceStep?.paragraphs ?? []),
+  ...(cadenceStep?.examples?.flatMap((example) => example.paragraphs) ?? []),
+].join(" ");
+if (!cadenceText.includes("halt in the musical motion") || !cadenceText.includes("longer note values")) {
+  fail("The cadence part should describe the rhythmic and harmonic halt");
+}
+if (!cadenceText.includes("authentic cadence") || !cadenceText.includes("perfect authentic") || !cadenceText.includes("imperfect authentic")) {
+  fail("The cadence part should distinguish perfect and imperfect authentic cadences");
+}
+if (!cadenceText.includes("half cadence")) fail("The cadence part should name the half cadence");
+const cadenceExamples = cadenceStep?.examples ?? [];
+if (cadenceExamples.length !== 5) fail("Cadences should show three authentic cadences and two half cadences");
+const cadenceVoices = (score: ScoreSpec | undefined, measure: number) =>
+  score ? [0, 1].flatMap((staff) => score.measures[measure].staves[staff].voices.map((voice) => voice.notes[0].keys?.[0])) : [];
+const expectedCadences = [
+  [
+    ["b/4", "g/4", "d/4", "g/3"],
+    ["c/5", "g/4", "e/4", "c/3"],
+  ],
+  [
+    ["d/5", "g/4", "b/3", "g/3"],
+    ["e/5", "g/4", "c/4", "c/3"],
+  ],
+  [
+    ["g/4", "d/4", "b/3", "g/3"],
+    ["g/4", "e/4", "c/4", "c/3"],
+  ],
+  [
+    ["c/5", "g/4", "e/4", "c/3"],
+    ["d/5", "g/4", "b/3", "g/3"],
+  ],
+  [
+    ["g/4", "e/4", "c/4", "c/3"],
+    ["g/4", "d/4", "b/3", "g/3"],
+  ],
+];
+if (
+  JSON.stringify(cadenceExamples.map((example) => [0, 1].map((measure) => cadenceVoices(example.score, measure)))) !==
+  JSON.stringify(expectedCadences)
+) {
+  fail("The cadence staves should be the three V–I examples and the two I–V examples");
 }
 const tonicText = [
   ...(tonicDominant?.steps[0].paragraphs ?? []),

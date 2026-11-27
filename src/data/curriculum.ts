@@ -525,6 +525,46 @@ const leadingToneOption: ScoreSpec = tonicPhrase(
   ],
 );
 
+const perfectAuthentic: ScoreSpec = tonicPhrase(
+  "V–I in C major. The soprano of I is C, scale degree 1.",
+  [
+    { numeral: "V", soprano: "b/4", alto: "g/4", tenor: "d/4", bass: "g/3" },
+    { numeral: "I", soprano: "c/5", alto: "g/4", tenor: "e/4", bass: "c/3" },
+  ],
+);
+
+const imperfectOnTheThird: ScoreSpec = tonicPhrase(
+  "V–I in C major. The soprano of I is E, scale degree 3.",
+  [
+    { numeral: "V", soprano: "d/5", alto: "g/4", tenor: "b/3", bass: "g/3" },
+    { numeral: "I", soprano: "e/5", alto: "g/4", tenor: "c/4", bass: "c/3" },
+  ],
+);
+
+const imperfectOnTheFifth: ScoreSpec = tonicPhrase(
+  "V–I in C major. The soprano of I is G, scale degree 5.",
+  [
+    { numeral: "V", soprano: "g/4", alto: "d/4", tenor: "b/3", bass: "g/3" },
+    { numeral: "I", soprano: "g/4", alto: "e/4", tenor: "c/4", bass: "c/3" },
+  ],
+);
+
+const halfToTheSecond: ScoreSpec = tonicPhrase(
+  "I–V in C major. The soprano ends on D.",
+  [
+    { numeral: "I", soprano: "c/5", alto: "g/4", tenor: "e/4", bass: "c/3" },
+    { numeral: "V", soprano: "d/5", alto: "g/4", tenor: "b/3", bass: "g/3" },
+  ],
+);
+
+const halfOnTheFifth: ScoreSpec = tonicPhrase(
+  "I–V in C major. The soprano holds G.",
+  [
+    { numeral: "I", soprano: "g/4", alto: "e/4", tenor: "c/4", bass: "c/3" },
+    { numeral: "V", soprano: "g/4", alto: "d/4", tenor: "b/3", bass: "g/3" },
+  ],
+);
+
 export const categories: Category[] = [
   {
     id: "introduction",
@@ -904,12 +944,13 @@ export const categories: Category[] = [
       {
         id: "i-v-v7",
         title: "I, V, V7",
-        summary: "I is home, V is the goal before the return, and the leading tone resolves.",
-        concepts: ["tonic", "dominant", "leading tone"],
+        summary: "I is home, V is the goal before the return, and a cadence is where the phrase stops.",
+        concepts: ["tonic", "dominant", "leading tone", "cadence", "authentic cadence", "half cadence"],
         objectives: [
           "Hear I–V–I as the cycle of a phrase and of a whole piece.",
           "Resolve 7 up to 1 in the soprano, and know the inner-voice option.",
           "Do not double the leading tone, and raise 7 in a minor V chord.",
+          "Tell a perfect authentic cadence, an imperfect authentic cadence, and a half cadence apart.",
         ],
         prerequisites: ["SATB voices and clefs", "Leading-tone resolution"],
         steps: [
@@ -933,6 +974,42 @@ export const categories: Category[] = [
                   "The leading tone has another option in this scenario. The tenor sings B in the V chord, and that B falls to G, the 5th of the tonic.",
                 ],
                 score: leadingToneOption,
+              },
+            ],
+          },
+          {
+            heading: "Cadences",
+            paragraphs: [
+              "A cadence is the end of a musical phrase or section, a halt in the musical motion. It is a rhythmic thing and a harmonic thing together. The rhythm slows down, in longer note values, and that pause lines up with a couple of chords that can be used at such a stop, such as V–I.",
+              "V–I is an authentic cadence. If scale degree 1 is in the soprano of the I chord, it is a perfect authentic cadence. Otherwise it is an imperfect authentic cadence.",
+              "I–V is a half cadence. The phrase pauses on V, so a leading tone in that chord does not resolve yet.",
+            ],
+            examples: [
+              {
+                paragraphs: [
+                  "Perfect authentic cadence. The soprano of the I chord is C, scale degree 1. The B in the V chord rises to that C.",
+                ],
+                score: perfectAuthentic,
+              },
+              {
+                paragraphs: [
+                  "Imperfect authentic cadence. The soprano of the I chord is E, scale degree 3, so this V–I is not perfect.",
+                ],
+                score: imperfectOnTheThird,
+              },
+              {
+                paragraphs: [
+                  "Imperfect authentic cadence. The soprano of the I chord is G, scale degree 5. The tenor’s B rises to C.",
+                ],
+                score: imperfectOnTheFifth,
+              },
+              {
+                paragraphs: ["Half cadence. I moves to V, and the phrase stops. The soprano ends on D."],
+                score: halfToTheSecond,
+              },
+              {
+                paragraphs: ["Half cadence. The soprano holds G, and the tenor stops on B, the leading tone."],
+                score: halfOnTheFifth,
               },
             ],
           },
