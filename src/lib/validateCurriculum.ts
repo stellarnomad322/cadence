@@ -191,7 +191,8 @@ if (
 ) {
   fail("Overlap part should define both directions");
 }
-const doublingText = (voicing?.steps[5].paragraphs.join(" ") ?? "").replaceAll("**", "");
+const doublingText = voicing?.steps[5].paragraphs.join(" ") ?? "";
+if (doublingText.includes("**")) fail("Doubling paragraphs should stay plain black text");
 const doublingLabels = voicing?.steps[5].score?.measures.flatMap((measure) =>
   measure.staves.flatMap((staff) => staff.voices.flatMap((voice) => voice.notes.map((item) => item.text))),
 );

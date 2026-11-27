@@ -136,7 +136,7 @@ const overlap: ScoreSpec = grand(
 );
 
 const doubling: ScoreSpec = grand(
-  "Three C major tonics. The first and the middle double the **root** and keep the **3rd** and the **5th**. The last has three **roots** and a **3rd**.",
+  "Three C major tonics. The first and the middle double the root and keep the 3rd and the 5th. The last has three roots and a 3rd.",
   [
     satb(
       voice([interval("w", "g/4", "5th", "top")], "up"),
@@ -673,9 +673,9 @@ export const categories: Category[] = [
             heading: "Doubling",
             paragraphs: [
               "Doubling means two singers sing the same note. A triad has three pitches and four-part writing has four singers, so one chord tone has to be assigned twice.",
-              "The first tonic can have two **roots**, one **3rd**, and one **5th**. The first chord is that C major: the **root** is in the tenor and the bass, the **3rd** is in the alto, and the **5th** is in the soprano.",
-              "The final tonic has two options: two **roots**, one **3rd**, and one **5th**, or three **roots** and a **3rd**. The middle chord has the **root** in the soprano and the bass, the **3rd** in the alto, and the **5th** in the tenor. The last chord has the **root** in the soprano, tenor, and bass, and the **3rd** in the alto. It omits the **5th**.",
-              "Two **roots** and two **thirds** should generally be avoided. It is important not to omit the **3rds**.",
+              "The first tonic can have two roots, one 3rd, and one 5th. The first chord is that C major: the root is in the tenor and the bass, the 3rd is in the alto, and the 5th is in the soprano.",
+              "The final tonic has two options: two roots, one 3rd, and one 5th, or three roots and a 3rd. The middle chord has the root in the soprano and the bass, the 3rd in the alto, and the 5th in the tenor. The last chord has the root in the soprano, tenor, and bass, and the 3rd in the alto. It omits the 5th.",
+              "Two roots and two thirds should generally be avoided. It is important not to omit the 3rds.",
             ],
             score: doubling,
           },

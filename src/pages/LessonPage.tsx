@@ -8,7 +8,6 @@ import { InfoPanel } from "../components/InfoPanel";
 import { Practice } from "../components/Practice";
 import { WriteProgression } from "../components/WriteProgression";
 import { ProgressDock } from "../components/ProgressDock";
-import { RichText } from "../components/RichText";
 import { findLesson, lessonByOffset } from "../data/curriculum";
 
 export function LessonPage() {
@@ -100,17 +99,13 @@ export function LessonPage() {
               </p>
               <h2>{current.heading}</h2>
               {current.paragraphs.map((paragraph) => (
-                <p key={paragraph}>
-                  <RichText text={paragraph} />
-                </p>
+                <p key={paragraph}>{paragraph}</p>
               ))}
               {current.score ? <GrandStaff score={current.score} /> : null}
               {current.examples?.map((example) => (
                 <Fragment key={example.score.caption}>
                   {example.paragraphs.map((paragraph) => (
-                    <p key={paragraph}>
-                      <RichText text={paragraph} />
-                    </p>
+                    <p key={paragraph}>{paragraph}</p>
                   ))}
                   <GrandStaff score={example.score} />
                 </Fragment>
