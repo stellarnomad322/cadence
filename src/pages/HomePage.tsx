@@ -61,6 +61,9 @@ export function HomePage() {
         <p className="lede">
           Four lessons on four-part writing, then Harmony 1.
         </p>
+        <p className="playground-link">
+          <Link to="/playground">Part-writing checker</Link>
+        </p>
         {visible.length === 0 ? (
           <p className="empty">No lessons match “{query.trim()}”.</p>
         ) : (

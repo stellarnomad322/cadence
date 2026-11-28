@@ -12,6 +12,8 @@ export interface NoteSpec {
   textPosition?: TextPlacement;
   /** CSS color for `text`. Interval labels use the site accent. */
   textColor?: string;
+  /** CSS color for the notehead, used to mark a broken rule. */
+  color?: string;
 }
 
 export interface TupletSpec {

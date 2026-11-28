@@ -291,6 +291,64 @@ p {
   font-size: 1.05rem;
 }
 
+.playground-link {
+  margin: 10px 0 0;
+}
+
+.playground-link a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.playground .writer-chords {
+  margin-top: 8px;
+}
+
+.playground fieldset {
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.playground legend {
+  padding: 0 6px;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+
+.playground label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.playground select {
+  min-width: 7rem;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+
+.playground-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.writer-submit.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
 .catalog {
   display: flex;
   flex-direction: column;

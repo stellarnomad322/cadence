@@ -84,6 +84,9 @@ export function createVoice(spec: VoiceSpec, clef: ClefName): BuiltVoice {
     for (let index = 0; index < dots; index += 1) {
       Dot.buildAndAttach([note], { all: true });
     }
+    if (item.color && !isRest) {
+      note.setKeyStyle(0, { fillStyle: item.color, strokeStyle: item.color });
+    }
     if (item.text && !isRest) {
       const annotation = new Annotation(item.text);
       const position: TextPlacement = item.textPosition === "top" ? "top" : "bottom";
