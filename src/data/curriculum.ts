@@ -549,6 +549,37 @@ const imperfectOnTheFifth: ScoreSpec = tonicPhrase(
   ],
 );
 
+const dominantSeventhOuter: ScoreSpec = {
+  ...tonicPhrase("The soprano’s F is the 7th of V7. It steps down to E, and the cadence stops on I.", [
+    { numeral: "I", soprano: "g/4", alto: "e/4", tenor: "c/4", bass: "c/3" },
+    { numeral: "V7", soprano: "f/4", alto: "d/4", tenor: "b/3", bass: "g/3" },
+    { numeral: "I", soprano: "e/4", alto: "c/4", tenor: "c/4", bass: "c/3" },
+  ]),
+  arrows: [
+    {
+      from: { measure: 1, staff: 0, voice: 0, note: 0 },
+      to: { measure: 2, staff: 0, voice: 0, note: 0 },
+      label: "down to 3",
+    },
+  ],
+};
+
+const dominantSeventhInner: ScoreSpec = {
+  ...tonicPhrase("The 5th is omitted. The alto’s F, the 7th, steps down to E, and the soprano’s B rises to C.", [
+    { numeral: "I", soprano: "c/5", alto: "g/4", tenor: "e/4", bass: "c/3" },
+    { numeral: "V7", soprano: "b/4", alto: "f/4", tenor: "g/3", bass: "g/3" },
+    { numeral: "I", soprano: "c/5", alto: "e/4", tenor: "g/3", bass: "c/3" },
+  ]),
+  arrows: [
+    {
+      from: { measure: 1, staff: 0, voice: 1, note: 0 },
+      to: { measure: 2, staff: 0, voice: 1, note: 0 },
+      label: "down to 3",
+      labelPosition: "bottom",
+    },
+  ],
+};
+
 const halfToTheSecond: ScoreSpec = tonicPhrase(
   "I–V in C major. The soprano ends on D.",
   [
@@ -944,13 +975,14 @@ export const categories: Category[] = [
       {
         id: "i-v-v7",
         title: "I, V, V7",
-        summary: "I is home, V is the goal before the return, and a cadence is where the phrase stops.",
-        concepts: ["tonic", "dominant", "leading tone", "cadence", "authentic cadence", "half cadence"],
+        summary: "I is home, V is the goal before the return, and V7 adds a dissonant 7th that resolves down.",
+        concepts: ["tonic", "dominant", "dominant seventh", "leading tone", "cadence", "authentic cadence", "half cadence"],
         objectives: [
           "Hear I–V–I as the cycle of a phrase and of a whole piece.",
           "Resolve 7 up to 1 in the soprano, and know the inner-voice option.",
           "Do not double the leading tone, and raise 7 in a minor V chord.",
           "Tell a perfect authentic cadence, an imperfect authentic cadence, and a half cadence apart.",
+          "Resolve the 7th of V7 down by step to 3, and know that the 5th may be omitted.",
         ],
         prerequisites: ["SATB voices and clefs", "Leading-tone resolution"],
         steps: [
@@ -1012,6 +1044,35 @@ export const categories: Category[] = [
                 score: halfOnTheFifth,
               },
             ],
+          },
+          {
+            heading: "V7",
+            paragraphs: [
+              "V7 is like V, with one added note: the dissonant 7th above the bass. It is a good chord at an authentic cadence, where the phrase stops on I. It is not a good chord at a half cadence, where the phrase stops on the dominant.",
+              "In a root-position V7 you can omit the 5th. That frees a voice, and you might do it for better voice leading. Keep the root, the 3rd, and the 7th.",
+              "The 7th of every seventh chord is a tendency tone, like the leading tone, but this one is a dissonance. A dissonance must resolve down by step, in an inner voice or an outer one. In V7, the 7th above the bass is scale degree 4. It must resolve down to 3.",
+            ],
+            examples: [
+              {
+                paragraphs: [
+                  "The 7th is in an outer voice. The soprano’s F steps down to E, scale degree 3, and the cadence is authentic.",
+                ],
+                score: dominantSeventhOuter,
+              },
+              {
+                paragraphs: [
+                  "The 5th is omitted, so the root is doubled. The 7th is in an inner voice, and the alto’s F steps down to E.",
+                ],
+                score: dominantSeventhInner,
+              },
+            ],
+          },
+          {
+            heading: "Write I–V7–I",
+            paragraphs: [
+              "Build a root-position I–V7–I in C major. The 7th of V7, F, has to step down to E. You may omit the 5th of V7. Submit the progression, and the part-writing checker will show what is right and what is broken.",
+            ],
+            writeChecked: { labels: ["I", "V7", "I"] },
           },
         ],
       },

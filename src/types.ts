@@ -112,6 +112,8 @@ export interface Step {
   practice?: PracticeProblem[];
   /** Interactive I–V writing exercise. `revise` is shown after the first completion. */
   writeProgression?: { revise: string };
+  /** Root-position SATB progression checked by the four-part checker on submit. */
+  writeChecked?: { labels: string[] };
   diagram?: DiagramSpec;
   diagramCaption?: string;
 }

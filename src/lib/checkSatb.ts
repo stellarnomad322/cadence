@@ -15,7 +15,11 @@ export type SatbRule =
   | "parallel"
   | "hidden"
   | "fourth-with-bass"
-  | "augmented-second";
+  | "augmented-second"
+  | "chord-tone"
+  | "missing-seventh"
+  | "seventh-resolution"
+  | "root-position";
 
 export interface NoteRef {
   chord: number;
@@ -44,15 +48,27 @@ const LEADING_TONE = 11;
 const TONIC = 0;
 const DOMINANT = 7;
 
-const TRIADS: Record<string, { root: number; third: number }> = {
-  I: { root: 0, third: 4 },
-  ii: { root: 2, third: 5 },
-  iii: { root: 4, third: 7 },
-  IV: { root: 5, third: 9 },
-  V: { root: 7, third: 11 },
-  vi: { root: 9, third: 0 },
-  "vii°": { root: 11, third: 2 },
+interface Harmony {
+  root: number;
+  third: number;
+  fifth: number;
+  /** Pitch class of the chordal 7th. Present for seventh chords such as V7. */
+  seventh?: number;
+}
+
+const HARMONIES: Record<string, Harmony> = {
+  I: { root: 0, third: 4, fifth: 7 },
+  ii: { root: 2, third: 5, fifth: 9 },
+  iii: { root: 4, third: 7, fifth: 11 },
+  IV: { root: 5, third: 9, fifth: 0 },
+  V: { root: 7, third: 11, fifth: 2 },
+  V7: { root: 7, third: 11, fifth: 2, seventh: 5 },
+  vi: { root: 9, third: 0, fifth: 4 },
+  "vii°": { root: 11, third: 2, fifth: 5 },
 };
+
+/** Scale degree 4 in V7 resolves down to scale degree 3. */
+const V7_RESOLUTION = 4;
 
 const FROM_BASS: Record<number, { root: number; third: number; label: string }> = {
   0: { root: 0, third: 4, label: "I" },
@@ -72,6 +88,8 @@ export function checkSatb(chords: SatbChord[]): SatbReport {
   for (let index = 0; index < chords.length - 1; index += 1) {
     findings.push(...motionFindings(chords[index], chords[index + 1], index));
   }
+  const last = chords.length - 1;
+  if (last >= 0) findings.push(...unresolvedSeventh(chords[last], last));
   return { ok: findings.length === 0, findings };
 }
 
@@ -81,6 +99,7 @@ function verticalFindings(chord: SatbChord, index: number): Finding[] {
   findings.push(...spacingFindings(pitches, index, chord));
   findings.push(...crossingFindings(pitches, index, chord));
   findings.push(...doublingFindings(pitches, index, chord));
+  findings.push(...chordToneFindings(pitches, index, chord));
   findings.push(...fourthFindings(pitches, index, chord));
   return findings;
 }
@@ -131,7 +150,7 @@ function doublingFindings(pitches: string[], index: number, chord: SatbChord): F
     });
   }
 
-  const triad = triadOf(chord);
+  const triad = harmonyOf(chord);
   if (!triad) return findings;
   const roots = voicesOf(pitches, triad.root);
   const thirds = voicesOf(pitches, triad.third);
@@ -147,6 +166,30 @@ function doublingFindings(pitches: string[], index: number, chord: SatbChord): F
       rule: "omitted-third",
       notes: [0, 1, 2, 3].map((voiceIndex) => ref(index, voiceIndex as VoiceIndex)),
       message: `In ${where(index, chord)}, the 3rd is missing.`,
+    });
+  }
+  return findings;
+}
+
+function chordToneFindings(pitches: string[], index: number, chord: SatbChord): Finding[] {
+  const harmony = harmonyOf(chord);
+  if (!harmony) return [];
+  const allowed = new Set([harmony.root, harmony.third, harmony.fifth]);
+  if (harmony.seventh !== undefined) allowed.add(harmony.seventh);
+  const findings: Finding[] = [];
+  pitches.forEach((pitch, voiceIndex) => {
+    if (allowed.has(pitchClass(pitch))) return;
+    findings.push({
+      rule: "chord-tone",
+      notes: [ref(index, voiceIndex as VoiceIndex)],
+      message: `In ${where(index, chord)}, ${voice(voiceIndex as VoiceIndex).toLowerCase()} ${pretty(pitch)} is not a note of this chord.`,
+    });
+  });
+  if (harmony.seventh !== undefined && voicesOf(pitches, harmony.seventh).length === 0) {
+    findings.push({
+      rule: "missing-seventh",
+      notes: [0, 1, 2, 3].map((voiceIndex) => ref(index, voiceIndex as VoiceIndex)),
+      message: `In ${where(index, chord)}, the 7th is missing.`,
     });
   }
   return findings;
@@ -171,6 +214,7 @@ function motionFindings(from: SatbChord, to: SatbChord, index: number): Finding[
   return [
     ...overlapFindings(from, to, index),
     ...tendencyFindings(from, to, index),
+    ...seventhResolution(from, to, index),
     ...parallelAndHidden(from, to, index),
     ...augmentedFindings(from, to, index),
   ];
@@ -224,6 +268,40 @@ function tendencyFindings(from: SatbChord, to: SatbChord, index: number): Findin
     });
   });
   return findings;
+}
+
+function seventhResolution(from: SatbChord, to: SatbChord, index: number): Finding[] {
+  if (from.label !== "V7") return [];
+  const findings: Finding[] = [];
+  from.voices.forEach((pitch, voiceIndex) => {
+    if (pitchClass(pitch) !== 5) return;
+    const next = to.voices[voiceIndex];
+    if (resolvesDownToThree(pitch, next)) return;
+    findings.push({
+      rule: "seventh-resolution",
+      notes: [ref(index, voiceIndex as VoiceIndex), ref(index + 1, voiceIndex as VoiceIndex)],
+      message: `From ${where(index, from)} to ${where(index + 1, to)}, ${voice(voiceIndex as VoiceIndex).toLowerCase()} ${pretty(pitch)} moves to ${pretty(next)}. The 7th of V7, scale degree 4, must resolve down by step to 3.`,
+    });
+  });
+  return findings;
+}
+
+function unresolvedSeventh(chord: SatbChord, index: number): Finding[] {
+  if (chord.label !== "V7") return [];
+  return chord.voices.flatMap((pitch, voiceIndex) => {
+    if (pitchClass(pitch) !== 5) return [];
+    return [
+      {
+        rule: "seventh-resolution" as const,
+        notes: [ref(index, voiceIndex as VoiceIndex)],
+        message: `In ${where(index, chord)}, ${voice(voiceIndex as VoiceIndex).toLowerCase()} ${pretty(pitch)} is the 7th. A dissonance must resolve down by step, so V7 is not a place to stop.`,
+      },
+    ];
+  });
+}
+
+function resolvesDownToThree(fromPitch: string, toPitch: string): boolean {
+  return midi(toPitch) < midi(fromPitch) && Math.abs(diatonic(fromPitch) - diatonic(toPitch)) === 1 && pitchClass(toPitch) === V7_RESOLUTION;
 }
 
 function parallelAndHidden(from: SatbChord, to: SatbChord, index: number): Finding[] {
@@ -280,10 +358,12 @@ function augmentedFindings(from: SatbChord, to: SatbChord, index: number): Findi
   return findings;
 }
 
-function triadOf(chord: SatbChord): { root: number; third: number } | null {
-  if (chord.label && TRIADS[chord.label]) return TRIADS[chord.label];
+function harmonyOf(chord: SatbChord): Harmony | null {
+  if (chord.label && HARMONIES[chord.label]) return HARMONIES[chord.label];
   const bass = FROM_BASS[pitchClass(chord.voices[3])];
-  return bass ? { root: bass.root, third: bass.third } : null;
+  if (!bass) return null;
+  const known = HARMONIES[bass.label];
+  return known ?? null;
 }
 
 function voicesOf(pitches: string[], pitchClassValue: number): { voiceIndex: VoiceIndex }[] {

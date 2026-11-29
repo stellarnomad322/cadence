@@ -97,7 +97,7 @@ if (harmonyLessons.map((lesson) => lesson.title).join("\n") !== harmonyTitles.jo
 }
 const [tonicDominant, ...laterHarmony] = harmonyLessons;
 if (laterHarmony.some((lesson) => lesson.steps.length !== 0)) fail("Later Harmony 1 lessons should still be empty");
-if (tonicDominant?.steps.length !== 2 || tonicDominant.steps[0].heading !== "I–V–I") {
+if (tonicDominant?.steps.length !== 4 || tonicDominant.steps[0].heading !== "I–V–I") {
   fail("I, V, V7 should open with an I–V–I part");
 }
 const cadenceStep = tonicDominant?.steps[1];
@@ -115,6 +115,21 @@ if (!cadenceText.includes("authentic cadence") || !cadenceText.includes("perfect
 if (!cadenceText.includes("half cadence")) fail("The cadence part should name the half cadence");
 const cadenceExamples = cadenceStep?.examples ?? [];
 if (cadenceExamples.length !== 5) fail("Cadences should show three authentic cadences and two half cadences");
+const seventhStep = tonicDominant?.steps[2];
+if (seventhStep?.heading !== "V7") fail("I, V, V7 should have a V7 part after Cadences");
+const seventhText = [...(seventhStep?.paragraphs ?? []), ...(seventhStep?.examples?.flatMap((example) => example.paragraphs) ?? [])].join(" ");
+if (!seventhText.includes("dissonant 7th") || !seventhText.includes("authentic cadence") || !seventhText.includes("half cadence")) {
+  fail("The V7 part should say where the chord is useful");
+}
+if (!seventhText.includes("omit the 5th")) fail("The V7 part should allow omitting the 5th");
+if (!seventhText.includes("down by step") || !seventhText.includes("scale degree 4") || !seventhText.includes("down to 3")) {
+  fail("The V7 part should resolve the 7th down to 3");
+}
+if ((seventhStep?.examples ?? []).length !== 2) fail("The V7 part should show the 7th in an outer voice and an inner voice");
+const writingStep = tonicDominant?.steps[3];
+if (writingStep?.heading !== "Write I–V7–I" || writingStep.writeChecked?.labels.join(" ") !== "I V7 I") {
+  fail("I, V, V7 should end with a checked I–V7–I exercise");
+}
 const cadenceVoices = (score: ScoreSpec | undefined, measure: number) =>
   score ? [0, 1].flatMap((staff) => score.measures[measure].staves[staff].voices.map((voice) => voice.notes[0].keys?.[0])) : [];
 const expectedCadences = [
@@ -442,7 +457,9 @@ for (const { lesson } of allLessons()) {
   ids.add(lesson.id);
   lesson.steps.forEach((step, index) => {
     const scores = [step.score, ...(step.examples?.map((example) => example.score) ?? [])].filter((score) => score !== undefined);
-    if (!scores.length && !step.practice?.length && !step.writeProgression) fail(`${lesson.id} part ${index + 1} has no example`);
+    if (!scores.length && !step.practice?.length && !step.writeProgression && !step.writeChecked) {
+      fail(`${lesson.id} part ${index + 1} has no example`);
+    }
     scores.forEach((score, scoreIndex) => {
       try {
         checkScore(score, `${lesson.id} / ${index + 1} ${step.heading} / ${scoreIndex + 1}`);

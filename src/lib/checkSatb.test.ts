@@ -245,6 +245,40 @@ test("an augmented 2nd names the voice that sings it", () => {
   assert(found[0].message.includes("Alto F4") && found[0].message.includes("G♯4"), found[0].message);
 });
 
+test("a V7 may omit the 5th when the 7th resolves down to 3", () => {
+  const report = checkSatb([
+    chord("I", "c/5", "g/4", "e/4", "c/3"),
+    chord("V7", "b/4", "f/4", "g/3", "g/3"),
+    chord("I", "c/5", "e/4", "g/3", "c/3"),
+  ]);
+  assert(report.ok, report.findings.map((finding) => finding.message).join(" "));
+  const complete = checkSatb([
+    chord("I", "g/4", "e/4", "c/4", "c/3"),
+    chord("V7", "f/4", "d/4", "b/3", "g/3"),
+    chord("I", "e/4", "c/4", "c/4", "c/3"),
+  ]);
+  assert(complete.ok, complete.findings.map((finding) => finding.message).join(" "));
+});
+
+test("the 7th of V7 must resolve down by step to 3", () => {
+  const found = ofRule(
+    [
+      chord("I", "c/5", "g/4", "e/4", "c/3"),
+      chord("V7", "f/4", "d/4", "b/3", "g/3"),
+      chord("I", "g/4", "c/4", "c/4", "c/3"),
+    ],
+    "seventh-resolution",
+  );
+  assert(found.length === 1, found.map((finding) => finding.message).join(" ") || "no resolution finding");
+  assert(touches(found[0], 1, 0) && touches(found[0], 2, 0), found[0].message);
+  assert(found[0].message.includes("F4"), found[0].message);
+});
+
+test("V7 without its 7th is marked", () => {
+  const found = ofRule([chord("V7", "d/5", "b/4", "g/4", "g/3")], "missing-seventh");
+  assert(found.length === 1, found.map((finding) => finding.message).join(" ") || "the 7th was not required");
+});
+
 if (failed > 0) {
   throw new Error(`${failed} test(s) failed`);
 }
