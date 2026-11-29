@@ -2,7 +2,7 @@
 ## Purpose
 This project was made to teach more advanced music theory, specifically harmony structure in a more organized and interactive way.
 ## Website
-You can find the live version of Cadence [here](https://cadence-silk-six.vercel.app/). It currently only has 5 working lessons, with a total of 19 lesson sections.
+You can find the live version of Cadence [here](https://cadence-silk-six.vercel.app/). It currently only has 5 working lessons, with a total of 21 lesson sections.
   
 The website is incomplete, and I have plans on adding more lessons and features, like daily music theory and ear training related games. For now, it is mostly a proof of concept.
 ## Credits
