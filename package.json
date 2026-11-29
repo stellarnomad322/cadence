@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
     "validate": "tsx src/lib/validateCurriculum.ts",
-    "test": "tsx src/lib/checkSatb.test.ts"
+    "test": "tsx src/lib/checkSatb.test.ts && tsx src/lib/pitch.test.ts"
   },
   "dependencies": {
     "react": "^19.2.0",
